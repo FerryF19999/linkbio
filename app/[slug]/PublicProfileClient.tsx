@@ -4,13 +4,14 @@ import Link from "next/link";
 import { useEffect, useState, type CSSProperties } from "react";
 import type { IconType } from "react-icons";
 import { FaLinkedin } from "react-icons/fa6";
-import { FiArrowUpRight, FiCheck, FiExternalLink, FiGlobe, FiMail, FiShare2, FiShoppingBag } from "react-icons/fi";
+import { FiActivity, FiArrowUpRight, FiCamera, FiCheck, FiExternalLink, FiGlobe, FiMail, FiShare2, FiShoppingBag } from "react-icons/fi";
 import { destinationLabel } from "@/lib/profile-links";
 import styles from "./PublicProfile.module.css";
 import {
   SiAppstore,
   SiApplemusic,
   SiFacebook,
+  SiGoogleplay,
   SiInstagram,
   SiPatreon,
   SiPinterest,
@@ -73,6 +74,9 @@ const themeStyles: Record<string, { bg: string; text: string; button: string; bu
 };
 
 const brandIcons: Record<string, IconType> = {
+  activity: FiActivity,
+  camera: FiCamera,
+  googleplay: SiGoogleplay,
   appstore: SiAppstore,
   instagram: SiInstagram,
   whatsapp: SiWhatsapp,

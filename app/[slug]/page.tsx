@@ -1,4 +1,5 @@
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
+import { nourriProfile } from "@/lib/nourri-profile";
 import type { Metadata } from "next";
 import PublicProfileClient, {
   type PublicProfile,
@@ -6,31 +7,21 @@ import PublicProfileClient, {
 
 export const dynamic = "force-dynamic";
 
-const nemuProfileTitle = "NEMU AI | Marketplace Indonesia";
-const nemuProfileDescription = "Temukan marketplace NEMU AI, daftar Official Seller, download aplikasi, dan ikuti Instagram, Threads, X, TikTok, YouTube, serta LinkedIn resmi.";
-const cekHargaProfileTitle = "Cek Harga Barang Pakai AI | Cek Harga di Sini";
-const cekHargaProfileDescription = "Upload foto barangmu—mobil, motor, gadget, elektronik, dan lainnya. AI kasih estimasi harga pasar Indonesia dalam hitungan detik. Gratis.";
-
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
-  const slug = cleanSlug((await params).slug) || "nemu-ai";
-  const isCekHarga = slug === "cekhargadisini";
-  const title = isCekHarga ? cekHargaProfileTitle : nemuProfileTitle;
-  const description = isCekHarga ? cekHargaProfileDescription : nemuProfileDescription;
-  const canonical = isCekHarga ? "/cekhargadisini" : "/nemu-ai";
-  const image = "/og-nemu-ai.png";
+  const page = profilePageFor(cleanSlug((await params).slug));
+  const { title, description, image } = page;
+  const canonical = `/${page.slug}`;
 
   return {
     title: {
       absolute: title,
     },
     description,
-    keywords: isCekHarga
-      ? ["cek harga barang", "estimasi harga pasar", "AI cek harga", "harga pasar Indonesia", "NEMU AI"]
-      : ["NEMU AI", "marketplace Indonesia", "official seller", "aplikasi NEMU AI", "belanja online Indonesia"],
+    keywords: page.keywords,
     alternates: {
       canonical,
     },
@@ -38,7 +29,7 @@ export async function generateMetadata({
       title,
       description,
       url: canonical,
-      siteName: isCekHarga ? "Cek Harga di Sini" : "NEMU AI",
+      siteName: page.siteName,
       locale: "id_ID",
       type: "website",
       images: [
@@ -46,7 +37,7 @@ export async function generateMetadata({
           url: image,
           width: 1200,
           height: 630,
-          alt: isCekHarga ? "Cek Harga Barang Pakai AI untuk Pasar Indonesia" : "NEMU AI Marketplace Generasi Baru Indonesia",
+          alt: page.imageAlt,
         },
       ],
     },
@@ -56,12 +47,7 @@ export async function generateMetadata({
       description,
       images: [image],
     },
-    icons: isCekHarga
-      ? {
-          icon: [{ url: "/cekhargadisini-logo.svg", sizes: "any", type: "image/svg+xml" }],
-          shortcut: "/cekhargadisini-logo.svg",
-        }
-      : undefined,
+    icons: page.icon ? { icon: [page.icon], shortcut: page.icon.url } : undefined,
     robots: {
       index: true,
       follow: true,
@@ -316,6 +302,45 @@ const cekHargaFallbackProfile: PublicProfile = {
   products: [],
 };
 
+const profilePages = [
+  {
+    slug: "nemu-ai",
+    profile: fallbackProfile,
+    siteName: "NEMU AI",
+    title: "NEMU AI | Marketplace Indonesia",
+    description: "Temukan marketplace NEMU AI, daftar Official Seller, download aplikasi, dan ikuti Instagram, Threads, X, TikTok, YouTube, serta LinkedIn resmi.",
+    keywords: ["NEMU AI", "marketplace Indonesia", "official seller", "aplikasi NEMU AI", "belanja online Indonesia"],
+    image: "/og-nemu-ai.png",
+    imageAlt: "NEMU AI Marketplace Generasi Baru Indonesia",
+  },
+  {
+    slug: "cekhargadisini",
+    profile: cekHargaFallbackProfile,
+    siteName: "Cek Harga di Sini",
+    title: "Cek Harga Barang Pakai AI | Cek Harga di Sini",
+    description: "Upload foto barangmu—mobil, motor, gadget, elektronik, dan lainnya. AI kasih estimasi harga pasar Indonesia dalam hitungan detik. Gratis.",
+    keywords: ["cek harga barang", "estimasi harga pasar", "AI cek harga", "harga pasar Indonesia", "NEMU AI"],
+    image: "/og-nemu-ai.png",
+    imageAlt: "Cek Harga Barang Pakai AI untuk Pasar Indonesia",
+    icon: { url: "/cekhargadisini-logo.svg", sizes: "any", type: "image/svg+xml" },
+  },
+  {
+    slug: "nourriactive",
+    profile: nourriProfile,
+    siteName: "Nourri",
+    title: "Nourri | Nutrition & Active",
+    description: "Unduh Nourri untuk mencatat makanan dan olahraga. Temukan Nourri Active, Nourri Nutrition, dan akun media sosial resminya.",
+    keywords: ["Nourri", "Nourri Active", "Nourri Nutrition"],
+    image: "/og-nourri.webp",
+    imageAlt: "Dua pelari di lintasan atletik untuk Nourri Active",
+    icon: { url: "/nourri-icon.png", type: "image/png" },
+  },
+];
+
+function profilePageFor(slug: string) {
+  return profilePages.find((page) => page.slug === slug) ?? profilePages[0];
+}
+
 function cleanSlug(value: unknown) {
   return String(value ?? "")
     .toLowerCase()
@@ -330,7 +355,7 @@ export default async function PublicProfilePage({
   params: Promise<{ slug: string }>;
 }) {
   const slug = cleanSlug((await params).slug) || "nemu-ai";
-  const routeFallback = slug === "cekhargadisini" ? cekHargaFallbackProfile : fallbackProfile;
+  const routeFallback = profilePageFor(slug).profile;
   let profile = routeFallback;
 
   try {

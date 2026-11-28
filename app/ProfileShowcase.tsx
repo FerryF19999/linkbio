@@ -18,6 +18,13 @@ const profiles = [
     photo: "/showcase-camera.webp",
     logo: "/cekhargadisini-logo.svg",
   },
+  {
+    name: "Nourri Active",
+    description: "Catatan olahraga dan makanan",
+    href: "/nourriactive",
+    photo: "/og-nourri.webp",
+    logo: "/nourri-icon.png",
+  },
 ];
 
 export default function ProfileShowcase() {
@@ -29,7 +36,7 @@ export default function ProfileShowcase() {
           {profiles.map((profile) => (
             <Link href={profile.href} key={profile.href} className={styles.profile} aria-label={`Buka profil ${profile.name}`}>
               <div className={styles.poster}>
-                <Image src={profile.photo} fill alt="" sizes="(max-width: 639px) 94vw, (max-width: 1480px) 45vw, 680px" />
+                <Image src={profile.photo} fill alt="" sizes="(max-width: 819px) 90vw, (max-width: 1480px) 30vw, 440px" />
               </div>
               <div className={styles.caption}>
                 <span className={styles.logo}><Image src={profile.logo} width={26} height={26} alt="" /></span>
