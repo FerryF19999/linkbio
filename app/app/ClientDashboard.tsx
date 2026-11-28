@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import type { IconType } from "react-icons";
 import { FaLinkedin } from "react-icons/fa6";
 import {
@@ -11,6 +11,7 @@ import {
   FiShoppingBag, FiSliders, FiStar, FiUsers, FiX,
 } from "react-icons/fi";
 import { destinationLabel } from "@/lib/profile-links";
+import { trackedProfiles } from "@/lib/tracked-profiles";
 import styles from "./Editor.module.css";
 import QRCode from "react-qr-code";
 import {
@@ -651,16 +652,25 @@ function Dashboard({
     channels: [],
     clicks: { total: 0, today: 0, last7Days: 0, daily: [], weekly: [], monthly: [], links: [] },
   };
+  const reportProfiles = trackedProfiles.map((profile) => ({
+    ...profile,
+    stats: trafficProfiles[profile.slug] ?? emptyTraffic,
+  }));
+  const totals = reportProfiles.reduce((sum, { stats }) => ({
+    views: sum.views + stats.total,
+    todayViews: sum.todayViews + stats.today,
+    clicks: sum.clicks + stats.clicks.total,
+    todayClicks: sum.todayClicks + stats.clicks.today,
+  }), { views: 0, todayViews: 0, clicks: 0, todayClicks: 0 });
   const nemuTraffic = trafficProfiles["nemu-ai"] ?? emptyTraffic;
-  const cekHargaTraffic = trafficProfiles.cekhargadisini ?? emptyTraffic;
   const nemuLinkClickCounts = new Map(
     nemuTraffic.clicks.links
       .filter((entry) => entry.linkType === "link")
       .map((entry) => [entry.linkId, entry.clicks]),
   );
   const combinedDaily = Array.from({ length: 7 }, (_, index) => ({
-    label: nemuTraffic.daily[index]?.label ?? cekHargaTraffic.daily[index]?.label ?? "",
-    views: (nemuTraffic.daily[index]?.views ?? 0) + (cekHargaTraffic.daily[index]?.views ?? 0),
+    label: reportProfiles.find(({ stats }) => stats.daily[index])?.stats.daily[index].label ?? "",
+    views: reportProfiles.reduce((sum, { stats }) => sum + (stats.daily[index]?.views ?? 0), 0),
   }));
   const maxDailyViews = Math.max(1, ...combinedDaily.map((day) => day.views));
   const channelOrder = ["instagram", "tiktok", "youtube", "facebook", "x", "threads", "direct", "other"];
@@ -677,54 +687,35 @@ function Dashboard({
   const channelRows = channelOrder.map((channel) => ({
     channel,
     label: channelLabels[channel],
-    nemu: nemuTraffic.channels.find((entry) => entry.channel === channel) ?? { views: 0, clicks: 0 },
-    cekHarga: cekHargaTraffic.channels.find((entry) => entry.channel === channel) ?? { views: 0, clicks: 0 },
+    values: reportProfiles.map(({ stats }) => stats.channels.find((entry) => entry.channel === channel) ?? { views: 0, clicks: 0 }),
   }));
-  const linkReportProfiles = [
-    { label: "NEMU AI", links: nemuTraffic.clicks.linkReport ?? [] },
-    { label: "CEK HARGA DI SINI", links: cekHargaTraffic.clicks.linkReport ?? [] },
-  ].map((profile) => ({
-    label: profile.label,
-    links: profile.links.map((item) => ({
+  const linkReportProfiles = reportProfiles.map(({ label, stats }) => ({
+    label,
+    links: (stats.clicks.linkReport ?? []).map((item) => ({
       ...item,
       selectedClicks: linkSource === "all" ? item.clicks :
         (item.channels ?? []).find((entry) => entry.channel === linkSource)?.clicks ?? 0,
     })).filter((item) => item.selectedClicks > 0).sort((a, b) => b.selectedClicks - a.selectedClicks),
   }));
-  const channelTotals = channelRows.reduce((sum, row) => ({
-    nemuViews: sum.nemuViews + row.nemu.views,
-    nemuClicks: sum.nemuClicks + row.nemu.clicks,
-    cekViews: sum.cekViews + row.cekHarga.views,
-    cekClicks: sum.cekClicks + row.cekHarga.clicks,
-  }), { nemuViews: 0, nemuClicks: 0, cekViews: 0, cekClicks: 0 });
-  const channelDailyRows = channelDates.map((date) => {
-    const countDay = (profile: TrafficStats) => (profile.channelDaily?.find((day) => day.date === date)?.channels ?? [])
+  const channelTotals = reportProfiles.map((_, index) => channelRows.reduce((sum, row) => ({
+    views: sum.views + row.values[index].views,
+    clicks: sum.clicks + row.values[index].clicks,
+  }), { views: 0, clicks: 0 }));
+  const channelDailyRows = channelDates.map((date) => ({
+    date,
+    values: reportProfiles.map(({ stats }) => (stats.channelDaily?.find((day) => day.date === date)?.channels ?? [])
       .filter((entry) => channelDetail === "all" || entry.channel === channelDetail)
-      .reduce((sum, entry) => ({ views: sum.views + entry.views, clicks: sum.clicks + entry.clicks }), { views: 0, clicks: 0 });
-    return { date, nemu: countDay(nemuTraffic), cek: countDay(cekHargaTraffic) };
-  }).reverse();
-  const nemuClickPerformance = nemuTraffic.clicks[clickPerformanceRange] ?? [];
-  const cekHargaClickPerformance = cekHargaTraffic.clicks[clickPerformanceRange] ?? [];
-  const clickPerformanceRows = Array.from(
-    { length: Math.max(nemuClickPerformance.length, cekHargaClickPerformance.length) },
-    (_, index) => ({
-      date: nemuClickPerformance[index]?.date ?? cekHargaClickPerformance[index]?.date ?? "",
-      label: nemuClickPerformance[index]?.label ?? cekHargaClickPerformance[index]?.label ?? "",
-      nemu: nemuClickPerformance[index]?.clicks ?? 0,
-      cekHarga: cekHargaClickPerformance[index]?.clicks ?? 0,
-    }),
-  );
-  const maxClickPerformance = Math.max(
-    1,
-    ...clickPerformanceRows.flatMap((entry) => [entry.nemu, entry.cekHarga]),
-  );
-  const clickPerformanceTotals = clickPerformanceRows.reduce(
-    (totals, entry) => ({
-      nemu: totals.nemu + entry.nemu,
-      cekHarga: totals.cekHarga + entry.cekHarga,
-    }),
-    { nemu: 0, cekHarga: 0 },
-  );
+      .reduce((sum, entry) => ({ views: sum.views + entry.views, clicks: sum.clicks + entry.clicks }), { views: 0, clicks: 0 })),
+  })).reverse();
+  const clickSeries = reportProfiles.map(({ stats }) => stats.clicks[clickPerformanceRange] ?? []);
+  const periods = new Map(clickSeries.flat().map((entry) => [entry.date, entry.label]));
+  const clickPerformanceRows = Array.from(periods.keys()).sort().map((date) => {
+    const counts = clickSeries.map((series) => series.find((entry) => entry.date === date)?.clicks ?? 0);
+    return { date, label: periods.get(date), counts, total: counts.reduce((sum, clicks) => sum + clicks, 0) };
+  });
+  const maxClickPerformance = Math.max(1, ...clickPerformanceRows.flatMap((entry) => entry.counts));
+  const clickPerformanceTotals = clickSeries.map((series) => series.reduce((sum, row) => sum + row.clicks, 0));
+  const periodClicks = clickPerformanceTotals.reduce((sum, clicks) => sum + clicks, 0);
 
   useEffect(() => {
     queueMicrotask(() => {
@@ -1145,27 +1136,24 @@ function Dashboard({
             </div>
             <div className="metric-card">
               <span>TOTAL TRAFFIC</span>
-              <strong>{(nemuTraffic.total + cekHargaTraffic.total).toLocaleString("id-ID")}</strong>
-              <small>{nemuTraffic.today + cekHargaTraffic.today} kunjungan hari ini</small>
+              <strong>{totals.views.toLocaleString("id-ID")}</strong>
+              <small>{totals.todayViews} kunjungan hari ini</small>
             </div>
             <div className="metric-card">
               <span>TOTAL LINK CLICKS</span>
-              <strong>{(nemuTraffic.clicks.total + cekHargaTraffic.clicks.total).toLocaleString("id-ID")}</strong>
-              <small>{nemuTraffic.clicks.today + cekHargaTraffic.clicks.today} klik hari ini</small>
+              <strong>{totals.clicks.toLocaleString("id-ID")}</strong>
+              <small>{totals.todayClicks} klik hari ini</small>
             </div>
-            <div className="metric-card">
-              <span>NEMU AI</span>
-              <strong>{nemuTraffic.total.toLocaleString("id-ID")} <em>views</em></strong>
-              <small>{nemuTraffic.clicks.total} klik tautan</small>
-            </div>
-            <div className="metric-card">
-              <span>CEK HARGA DI SINI</span>
-              <strong>{cekHargaTraffic.total.toLocaleString("id-ID")} <em>views</em></strong>
-              <small>{cekHargaTraffic.clicks.total} klik tautan</small>
-            </div>
+            {reportProfiles.map(({ slug, label, stats }) => (
+              <div className="metric-card" key={slug}>
+                <span>{label}</span>
+                <strong>{stats.total.toLocaleString("id-ID")} <em>views</em></strong>
+                <small>{stats.clicks.total} klik tautan</small>
+              </div>
+            ))}
             <div className="chart-card">
               <div className="section-title">
-                <div><h2>Traffic 7 Hari</h2><p>Gabungan kunjungan halaman NEMU AI dan Cek Harga di Sini.</p></div>
+                <div><h2>Traffic 7 Hari</h2><p>Gabungan kunjungan seluruh profil.</p></div>
               </div>
               {trafficLoading ? (
                 <p className="analytics-state">Memuat traffic…</p>
@@ -1186,7 +1174,7 @@ function Dashboard({
               <div className="section-title click-trend-title">
                 <div>
                   <h2>Performa Klik</h2>
-                  <p>Perbandingan klik NEMU AI dan Cek Harga di Sini dalam zona waktu WIB.</p>
+                  <p>Perbandingan klik tiap profil dalam zona waktu WIB.</p>
                 </div>
                 <div className="click-range-toggle" aria-label="Rentang performa klik">
                   {([
@@ -1213,26 +1201,24 @@ function Dashboard({
               ) : (
                 <>
                   <div className="click-trend-summary">
-                    <span><i className="nemu" /> NEMU AI <b>{clickPerformanceTotals.nemu.toLocaleString("id-ID")}</b></span>
-                    <span><i className="cek-harga" /> Cek Harga <b>{clickPerformanceTotals.cekHarga.toLocaleString("id-ID")}</b></span>
-                    <strong>{(clickPerformanceTotals.nemu + clickPerformanceTotals.cekHarga).toLocaleString("id-ID")} klik</strong>
+                    {trackedProfiles.map(({ slug, shortLabel }, index) => (
+                      <span key={slug}><i className={slug} /> {shortLabel} <b>{clickPerformanceTotals[index].toLocaleString("id-ID")}</b></span>
+                    ))}
+                    <strong>{periodClicks.toLocaleString("id-ID")} klik</strong>
                   </div>
                   <div className="click-trend-scroll">
                     <div className={`click-trend-chart is-${clickPerformanceRange}`}>
-                      {clickPerformanceRows.map((entry, index) => (
-                        <div className="click-trend-column" key={`${entry.label}-${index}`}>
-                          <b>{entry.nemu + entry.cekHarga}</b>
+                      {clickPerformanceRows.map((entry) => (
+                        <div className="click-trend-column" key={entry.date}>
+                          <b>{entry.total}</b>
                           <div className="click-trend-bars">
-                            <i
-                              className={entry.nemu === 0 ? "nemu zero" : "nemu"}
-                              style={{ height: `${Math.max(2, (entry.nemu / maxClickPerformance) * 100)}%` }}
-                              title={`NEMU AI: ${entry.nemu} klik`}
-                            />
-                            <i
-                              className={entry.cekHarga === 0 ? "cek-harga zero" : "cek-harga"}
-                              style={{ height: `${Math.max(2, (entry.cekHarga / maxClickPerformance) * 100)}%` }}
-                              title={`Cek Harga: ${entry.cekHarga} klik`}
-                            />
+                            {entry.counts.map((clicks, index) => (
+                              <i key={trackedProfiles[index].slug}
+                                className={`${trackedProfiles[index].slug}${clicks === 0 ? " zero" : ""}`}
+                                style={{ height: `${Math.max(2, (clicks / maxClickPerformance) * 100)}%` }}
+                                title={`${trackedProfiles[index].shortLabel}: ${clicks} klik`}
+                              />
+                            ))}
                           </div>
                           <span>{entry.label}</span>
                         </div>
@@ -1245,9 +1231,9 @@ function Dashboard({
                   </div>
                   <div className="click-report-scroll" role="region" aria-label="Tabel laporan klik" tabIndex={0}>
                     <table className="click-report-table">
-                      <caption>Jumlah klik per periode untuk NEMU AI dan Cek Harga Disini</caption>
+                      <caption>Jumlah klik per profil dan periode</caption>
                       <thead>
-                        <tr><th scope="col">Periode</th><th scope="col">NEMU AI</th><th scope="col">Cek Harga</th><th scope="col">Total klik</th></tr>
+                        <tr><th scope="col">Periode</th>{trackedProfiles.map(({ slug, shortLabel }) => <th scope="col" key={slug}>{shortLabel}</th>)}<th scope="col">Total klik</th></tr>
                       </thead>
                       <tbody>
                         {[...clickPerformanceRows].reverse().map((entry, index) => (
@@ -1256,18 +1242,16 @@ function Dashboard({
                               {clickReportPeriod(entry.date, clickPerformanceRange)}
                               {index === 0 && <small>Berjalan · sampai pembaruan terakhir</small>}
                             </th>
-                            <td>{entry.nemu.toLocaleString("id-ID")}</td>
-                            <td>{entry.cekHarga.toLocaleString("id-ID")}</td>
-                            <td><strong>{(entry.nemu + entry.cekHarga).toLocaleString("id-ID")}</strong></td>
+                            {entry.counts.map((value, index) => <td key={trackedProfiles[index].slug}>{value.toLocaleString("id-ID")}</td>)}
+                            <td><strong>{entry.total.toLocaleString("id-ID")}</strong></td>
                           </tr>
                         ))}
                       </tbody>
                       <tfoot>
                         <tr>
                           <th scope="row">Total periode ditampilkan</th>
-                          <td>{clickPerformanceTotals.nemu.toLocaleString("id-ID")}</td>
-                          <td>{clickPerformanceTotals.cekHarga.toLocaleString("id-ID")}</td>
-                          <td>{(clickPerformanceTotals.nemu + clickPerformanceTotals.cekHarga).toLocaleString("id-ID")}</td>
+                          {clickPerformanceTotals.map((value, index) => <td key={trackedProfiles[index].slug}>{value.toLocaleString("id-ID")}</td>)}
+                          <td>{periodClicks.toLocaleString("id-ID")}</td>
                         </tr>
                       </tfoot>
                     </table>
@@ -1382,26 +1366,21 @@ function Dashboard({
                 <div className="channel-table" role="region" aria-label="Ringkasan analytics per channel" tabIndex={0}>
                   <div className="channel-table-head">
                     <span>CHANNEL</span>
-                    <span>NEMU VIEWS</span>
-                    <span>NEMU CLICKS</span>
-                    <span>CEK HARGA VIEWS</span>
-                    <span>CEK HARGA CLICKS</span>
+                    {trackedProfiles.map(({ slug, shortLabel }) => (
+                      <Fragment key={slug}><span>{shortLabel} views</span><span>{shortLabel} klik</span></Fragment>
+                    ))}
                   </div>
-                  {channelRows.map((row) => (
-                    <div className="channel-table-row" key={row.channel}>
+                  {[...channelRows, { channel: "total", label: "Total periode", values: channelTotals }].map((row) => (
+                    <div className={`channel-table-row${row.channel === "total" ? " channel-table-total" : ""}`} key={row.channel}>
                       <strong>{row.label}</strong>
-                      <span data-label="NEMU views">{row.nemu.views.toLocaleString("id-ID")}</span>
-                      <span data-label="NEMU klik">{row.nemu.clicks.toLocaleString("id-ID")}</span>
-                      <span data-label="Cek Harga views">{row.cekHarga.views.toLocaleString("id-ID")}</span>
-                      <span data-label="Cek Harga klik">{row.cekHarga.clicks.toLocaleString("id-ID")}</span>
+                      {row.values.map((value, index) => (
+                        <Fragment key={trackedProfiles[index].slug}>
+                          <span data-label={`${trackedProfiles[index].shortLabel} views`}>{value.views.toLocaleString("id-ID")}</span>
+                          <span data-label={`${trackedProfiles[index].shortLabel} klik`}>{value.clicks.toLocaleString("id-ID")}</span>
+                        </Fragment>
+                      ))}
                     </div>
                   ))}
-                  <div className="channel-table-row channel-table-total">
-                    <strong>Total periode</strong><span data-label="NEMU views">{channelTotals.nemuViews.toLocaleString("id-ID")}</span>
-                    <span data-label="NEMU klik">{channelTotals.nemuClicks.toLocaleString("id-ID")}</span>
-                    <span data-label="Cek Harga views">{channelTotals.cekViews.toLocaleString("id-ID")}</span>
-                    <span data-label="Cek Harga klik">{channelTotals.cekClicks.toLocaleString("id-ID")}</span>
-                  </div>
                 </div>
                 {channelRange !== "all" && <>
                   <div className="channel-detail-heading"><h3>Detail Harian</h3>
@@ -1411,11 +1390,16 @@ function Dashboard({
                   </div>
                   <div className="click-report-scroll" role="region" aria-label="Detail harian per channel" tabIndex={0}>
                     <table className="click-report-table channel-daily-table">
-                      <thead><tr><th scope="col">Tanggal (WIB)</th><th scope="col">NEMU views</th><th scope="col">NEMU klik</th><th scope="col">Cek Harga views</th><th scope="col">Cek Harga klik</th></tr></thead>
+                      <thead><tr><th scope="col">Tanggal (WIB)</th>
+                        {trackedProfiles.map(({ slug, shortLabel }) => (
+                          <Fragment key={slug}><th scope="col">{shortLabel} views</th><th scope="col">{shortLabel} klik</th></Fragment>
+                        ))}
+                      </tr></thead>
                       <tbody>{channelDailyRows.map((row) => <tr key={row.date}>
                         <th scope="row">{clickReportPeriod(row.date, "daily")}</th>
-                        <td>{row.nemu.views.toLocaleString("id-ID")}</td><td>{row.nemu.clicks.toLocaleString("id-ID")}</td>
-                        <td>{row.cek.views.toLocaleString("id-ID")}</td><td>{row.cek.clicks.toLocaleString("id-ID")}</td>
+                        {row.values.map((value, index) => (
+                          <Fragment key={trackedProfiles[index].slug}><td>{value.views.toLocaleString("id-ID")}</td><td>{value.clicks.toLocaleString("id-ID")}</td></Fragment>
+                        ))}
                       </tr>)}</tbody>
                     </table>
                   </div>

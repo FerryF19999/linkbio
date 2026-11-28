@@ -22,7 +22,7 @@
 
 .gallery {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(16px, 2.3vw, 32px);
   margin-top: clamp(25px, 3vw, 42px);
 }
@@ -53,7 +53,7 @@
   .profile:hover .arrow { color: #fff; background: #3d2b51; border-color: #3d2b51; }
 }
 
-@media (max-width: 639px) {
+@media (max-width: 819px) {
   .gallery { grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .inner { padding-block: 44px; }
   .caption { gap: 9px; padding-top: 12px; }

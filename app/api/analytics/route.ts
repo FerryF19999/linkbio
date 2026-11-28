@@ -2,7 +2,9 @@ import { createSupabaseAdminClient } from "@/lib/supabase/server";
 import { getNemuUser, isAdminUser } from "../../auth";
 import { createHash } from "node:crypto";
 
-const trackedProfiles = ["nemu-ai", "cekhargadisini"] as const;
+import { trackedProfiles } from "@/lib/tracked-profiles";
+import { nourriProfile } from "@/lib/nourri-profile";
+
 const trackedChannels = ["instagram", "tiktok", "youtube", "facebook", "x", "threads"] as const;
 type TrackedChannel = (typeof trackedChannels)[number];
 type TrafficChannel = TrackedChannel | "direct" | "other";
@@ -200,6 +202,14 @@ async function isRateLimited(
   return data !== true;
 }
 
+async function ensureNourriProfile(db: ReturnType<typeof createSupabaseAdminClient>) {
+  const { error } = await db.from("profiles").upsert(
+    { public_id: "nourriactive", edit_token_hash: "supabase-admin", data: nourriProfile },
+    { onConflict: "public_id", ignoreDuplicates: true },
+  );
+  if (error) throw error;
+}
+
 export async function POST(request: Request) {
   try {
     const payload = (await request.json()) as {
@@ -218,7 +228,7 @@ export async function POST(request: Request) {
     const userAgent = cleanText(request.headers.get("user-agent"), 500);
     const sourceChannel = resolveTrafficChannel(payload.sourceChannel, payload.referrer, userAgent);
 
-    if (!trackedProfiles.includes(publicId as (typeof trackedProfiles)[number])) {
+    if (!trackedProfiles.some((profile) => profile.slug === publicId)) {
       return Response.json({ error: "Profile is not tracked." }, { status: 400 });
     }
     if (sessionId.length < 12) {
@@ -256,11 +266,11 @@ export async function POST(request: Request) {
         .eq("public_id", publicId)
         .maybeSingle();
       if (profileError) throw profileError;
-      if (!storedProfile) {
+      if (!storedProfile && publicId !== "nourriactive") {
         return Response.json({ error: "Profile not found." }, { status: 404 });
       }
 
-      const profileData = storedProfile.data as {
+      const profileData = (storedProfile ? storedProfile.data : nourriProfile) as {
         links?: Array<{
           id?: string | number;
           title?: string;
@@ -286,6 +296,7 @@ export async function POST(request: Request) {
         return Response.json({ error: "Tracked link not found." }, { status: 400 });
       }
 
+      if (!storedProfile) await ensureNourriProfile(db);
       const { error: clickError } = await db.from("profile_clicks").upsert(
         {
           public_id: publicId,
@@ -313,7 +324,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const { error } = await db.from("profile_views").upsert(
+    const recordView = () => db.from("profile_views").upsert(
       {
         public_id: publicId,
         session_id: sessionId,
@@ -328,6 +339,12 @@ export async function POST(request: Request) {
         ignoreDuplicates: true,
       },
     );
+    let { error } = await recordView();
+    if (error?.code === "23503" && publicId === "nourriactive") {
+      // The first visit may arrive before the profile has a database row.
+      await ensureNourriProfile(db);
+      ({ error } = await recordView());
+    }
     if (error) throw error;
 
     return Response.json(
@@ -404,7 +421,7 @@ export async function GET(request: Request) {
 
     const profiles = Object.fromEntries(
       await Promise.all(
-        trackedProfiles.map(async (publicId) => {
+        trackedProfiles.map(async ({ slug: publicId }) => {
           const [
             totalResult,
             todayResult,
