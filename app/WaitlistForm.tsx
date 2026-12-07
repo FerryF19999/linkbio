@@ -34,8 +34,8 @@ export default function WaitlistForm() {
       setState({
         type: "success",
         message: result.alreadyJoined
-          ? "Email ini sudah terdaftar untuk akses awal."
-          : "Kamu sudah terdaftar. Tunggu kabar dari NEMU di emailmu.",
+          ? "Email ini sudah terdaftar untuk akses gratis."
+          : "Pendaftaran akses gratis berhasil. Kami akan menghubungimu lewat email saat akses tersedia.",
       });
     } catch {
       setState({
@@ -57,7 +57,7 @@ export default function WaitlistForm() {
           <input name="email" required type="email" maxLength={254} autoComplete="email" placeholder="nama@email.com" />
         </label>
         <button type="submit" className={styles.lightAction} disabled={state.type === "loading"}>
-          {state.type === "loading" ? "Mengirim…" : "Daftarkan saya"} <FiArrowRight aria-hidden="true" />
+          {state.type === "loading" ? "Mengirim…" : "Daftar gratis"} <FiArrowRight aria-hidden="true" />
         </button>
       </form>
       <p className={styles.message} data-state={state.type} role="status">{state.message}</p>

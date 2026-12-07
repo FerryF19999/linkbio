@@ -9,7 +9,7 @@ import styles from "./LandingHeader.module.css";
 const sections = [
   { href: "#showcase", label: "Contoh profil" },
   { href: "#features", label: "Fitur" },
-  { href: "#harga", label: "Harga" },
+  { href: "#gratis", label: "Gratis" },
   { href: "#faq", label: "FAQ" },
 ];
 
@@ -56,7 +56,7 @@ export default function LandingHeader({ isAdmin }: { isAdmin: boolean }) {
         </nav>
         <div className={styles.actions}>
           <Link className={styles.signup} href={isAdmin ? "/app" : "#waitlist"} onClick={() => setMenuOpen(false)}>
-            {isAdmin ? "Dashboard" : "Daftar"}
+            {isAdmin ? "Dashboard" : "Daftar gratis"}
           </Link>
           <button
             className={styles.toggle}

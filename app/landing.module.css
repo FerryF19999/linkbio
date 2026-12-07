@@ -57,12 +57,12 @@
 .heroCopy .primary { width: min(280px,100%); }
 .primary:hover, .lightAction:hover { background: #311369; }
 .primary svg, .lightAction svg { width: 18px; height: 18px; }
-.priceHint { display: block; width: fit-content; margin-top: 12px; padding-block: 8px; font-size: 14px; line-height: 1.4; color: #51357d; }
-.priceHint strong { font-weight: 630; text-decoration: underline; text-underline-offset: 3px; }
-.priceHint:hover { color: #301061; }
+.freeHint { display: block; width: fit-content; margin-top: 12px; padding-block: 8px; font-size: 14px; line-height: 1.4; color: #51357d; }
+.freeHint strong { font-weight: 630; text-decoration: underline; text-underline-offset: 3px; }
+.freeHint:hover { color: #301061; }
 
 .themes { background: #f3edff; color: var(--purple-ink); }
-.themes .split, .platforms .split, .pricing .split { padding-block: clamp(64px,7.5vw,120px); }
+.themes .split, .platforms .split, .freeAccess .split { padding-block: clamp(64px,7.5vw,120px); }
 .themeCopy { grid-column: 2; grid-row: 1; }
 .themeCopy h2, .sectionCopy h2, .faq h2, .price h2 {
   font-size: clamp(40px,4.25vw,70px);
@@ -114,7 +114,7 @@
 .platformBoard > a { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 68px; padding: 10px 20px; border-radius: 99px; background: #fff; color: #322342; font-size: clamp(13px,1.2vw,16px); }
 .platformBoard > a svg { flex-shrink: 0; }
 
-.pricing { background: #fff0be; color: #382c1b; }
+.freeAccess { background: #fff0be; color: #382c1b; }
 .price h2 { max-width: 14ch; font-size: clamp(28px,3.6vw,49px); }
 .price .rate { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 9px; margin-block: 14px; }
 .rate strong { font-size: clamp(53px,6.2vw,90px); line-height: 1.02; color: #47208c; font-weight: 800; letter-spacing: -.04em; }
@@ -159,8 +159,8 @@
   .heroCopy h1 { max-width: 12ch; margin-inline: auto; font-size: clamp(44px,9.5vw,66px); }
   .heroCopy > p { margin: 17px auto 18px; }
   .heroCopy .primary { max-width: 320px; width: 90%; min-height: 50px; }
-  .priceHint { margin: 8px auto 0; }
-  .themes .split, .platforms .split, .pricing .split { padding-block: 52px; gap: 26px; }
+  .freeHint { margin: 8px auto 0; }
+  .themes .split, .platforms .split, .freeAccess .split { padding-block: 52px; gap: 26px; }
   .themeCopy, .demo { grid-column: auto; grid-row: auto; }
   .themeCopy, .sectionCopy { text-align: center; }
   .themeCopy h2, .sectionCopy h2 { max-width: 16ch; margin-inline: auto; }

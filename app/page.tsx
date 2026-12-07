@@ -9,10 +9,28 @@ import ProfileShowcase from "./ProfileShowcase";
 import ThemePreview from "./ThemePreview";
 import WaitlistForm from "./WaitlistForm";
 import styles from "./landing.module.css";
+import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
 
-const launchPrice = "Rp19.000";
+const pageTitle = "NEMU Link Bio Gratis | Tanpa Biaya Langganan";
+const pageDescription = "Buat halaman link bio gratis untuk karya, toko, dan sosial media. Tema, kode QR, dan statistik klik tanpa biaya langganan. Daftar akses awal NEMU Link Bio.";
+
+export const metadata: Metadata = {
+  title: { absolute: pageTitle },
+  description: pageDescription,
+  openGraph: {
+    title: pageTitle,
+    description: pageDescription,
+    url: "/",
+    siteName: "NEMU Link Bio",
+    locale: "id_ID",
+    type: "website",
+    images: [{ url: "/og-nemu-ai.png", width: 1200, height: 630, alt: "NEMU Link Bio" }],
+  },
+  twitter: { card: "summary_large_image", title: pageTitle, description: pageDescription, images: ["/og-nemu-ai.png"] },
+};
+
 const platforms = [
   { name: "Instagram", Icon: SiInstagram, color: "#ffc9e5" },
   { name: "TikTok", Icon: SiTiktok, color: "#bdeded" },
@@ -24,7 +42,8 @@ const platforms = [
 
 const questions = [
   ["Apa itu NEMU Link Bio?", "NEMU Link Bio menyatukan tautan ke toko, portofolio, dan media sosial di satu halaman yang bisa kamu bagikan."],
-  ["Apakah daftar tunggunya gratis?", "Ya. Cukup isi nama dan email. Kami akan mengabarimu saat akses dibuka."],
+  ["Apakah NEMU Link Bio berbayar?", "Tidak. NEMU Link Bio gratis digunakan, tanpa biaya langganan. Pilihan tema, kode QR profil, dan statistik klik tautan tidak memerlukan paket berbayar."],
+  ["Bagaimana cara mendapat akses?", "Isi nama dan email di daftar akses gratis. Akses dibuka bertahap; kami akan menghubungimu lewat email saat akses tersedia."],
   ["Perlu ganti alamat bio kalau tautanku berubah?", "Kamu bisa mengubah tujuan dan urutan tautan dari dashboard. Alamat profil yang sudah kamu bagikan tetap sama."],
 ];
 
@@ -65,12 +84,12 @@ export default async function LandingPage() {
         <section className={styles.hero} aria-labelledby="hero-title">
           <div className={styles.heroInner}>
             <div className={styles.heroCopy}>
-              <h1 id="hero-title">Satu link&nbsp;bio untuk karya, toko, dan kontenmu.</h1>
-              <p>Pilih tema, atur tautanmu, lalu bagikan semuanya lewat satu halaman NEMU.</p>
+              <h1 id="hero-title">Link bio gratis untuk karya, toko, dan kontenmu.</h1>
+              <p>Pilih tema, atur tautanmu, dan bagikan satu halaman NEMU. Gratis digunakan, tanpa biaya langganan.</p>
               <Link className={styles.primary} href={isAdmin ? "/app" : "#waitlist"}>
-                {isAdmin ? "Buka dashboard" : "Daftar akses awal"} <FiArrowRight aria-hidden="true" />
+                {isAdmin ? "Buka dashboard" : "Daftar gratis"} <FiArrowRight aria-hidden="true" />
               </Link>
-              <a className={styles.priceHint} href="#harga">Rencana harga peluncuran <strong>{launchPrice}/bulan</strong></a>
+              <a className={styles.freeHint} href="#gratis">Gratis digunakan. <strong>Tanpa biaya langganan.</strong></a>
             </div>
             <HeroShowcase />
           </div>
@@ -80,20 +99,20 @@ export default async function LandingPage() {
         <ThemePreview />
         <PlatformSection />
 
-        <section className={styles.pricing} id="harga" aria-labelledby="price-title">
+        <section className={styles.freeAccess} id="gratis" aria-labelledby="free-title">
           <div className={styles.split}>
             <div className={styles.price}>
-              <h2 id="price-title">Rencana harga peluncuran</h2>
-              <p className={styles.rate}><strong>{launchPrice}</strong> <span>/ bulan</span></p>
-              <p>Termasuk pilihan tema, kode QR profil, dan statistik klik tautan.</p>
+              <h2 id="free-title">Link bio tanpa langganan</h2>
+              <p className={styles.rate}><strong>Gratis</strong></p>
+              <p>Tema, kode QR profil, dan statistik klik tautan, tanpa biaya langganan.</p>
             </div>
             <div className={styles.signupForm} id="waitlist">
               {isAdmin ? (
                 <Link className={styles.primary} href="/app">Buka dashboard <FiArrowRight aria-hidden="true" /></Link>
               ) : (
                 <>
-                  <h3>Daftar akses awal</h3>
-                  <p>Daftar tunggunya gratis. Kami akan mengabarimu lewat email saat akses dibuka.</p>
+                  <h3>Daftar akses gratis</h3>
+                  <p>Akses dibuka bertahap. Kami akan mengabarimu lewat email saat akses tersedia.</p>
                   <WaitlistForm />
                 </>
               )}
