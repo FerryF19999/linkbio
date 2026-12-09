@@ -36,13 +36,6 @@
 }
 
 .brand { gap: 9px; font-size: 16px; font-weight: 680; letter-spacing: -.035em; }
-.mark {
-  width: 22px;
-  height: 22px;
-  background: currentColor;
-  mask: url("/favicon.svg") center / contain no-repeat;
-}
-.shell[data-theme="classic"] .mark { background: #704bfd; }
 
 .share {
   gap: 8px;

@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import BrandLockup from "./BrandLockup";
 import { FiArrowRight, FiCheck, FiPlus } from "react-icons/fi";
 import { SiInstagram, SiTiktok, SiWhatsapp, SiYoutube } from "react-icons/si";
 import { getNemuUser, isAdminUser } from "./auth";
@@ -78,7 +79,7 @@ export default async function LandingPage() {
         </section>
       </main>
       <footer className={styles.footer}>
-        <Link href="/" aria-label="NEMU Link Bio, beranda"><Image src="/favicon.svg" alt="" width={28} height={28} /><strong>NEMU Link Bio</strong></Link>
+        <Link href="/" aria-label="NEMU Link Bio, beranda"><BrandLockup size="compact" /></Link>
         <span>Powered by NEMU AI</span><span>© 2026 NEMU AI</span>
       </footer>
     </div>

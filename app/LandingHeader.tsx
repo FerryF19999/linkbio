@@ -1,7 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
+import BrandLockup from "./BrandLockup";
 import { useEffect, useId, useRef, useState } from "react";
 import { FiMenu, FiX } from "react-icons/fi";
 import styles from "./LandingHeader.module.css";
@@ -49,8 +49,7 @@ export default function LandingHeader({ isAdmin }: { isAdmin: boolean }) {
       <a className={styles.skipLink} href="#main-content">Lewati ke konten utama</a>
       <div className={styles.bar}>
         <Link className={styles.brand} href="/" aria-label="NEMU Link Bio, beranda">
-          <Image src="/favicon.svg" alt="" width={30} height={30} />
-          <strong>NEMU</strong><span>Link Bio</span>
+          <BrandLockup />
         </Link>
         <nav className={styles.desktopNav} aria-label="Navigasi utama">
           {sections.map(({ href, label }) => <a href={href} key={href}>{label}</a>)}

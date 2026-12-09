@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import BrandLockup from "../BrandLockup";
 import { Fragment, useEffect, useState, type CSSProperties } from "react";
 import type { IconType } from "react-icons";
 import { FaLinkedin } from "react-icons/fa6";
@@ -292,7 +293,7 @@ export default function PublicProfileClient({
       <div className={styles.frame}>
         <header className={styles.masthead}>
           <Link className={styles.brand} href="/">
-            <span aria-hidden="true" className={styles.mark} /> NEMU Link Bio
+            <BrandLockup size="compact" inheritColor />
           </Link>
           <button className={styles.share} type="button" onClick={share}>
             {shareState === "copied" ? <FiCheck aria-hidden="true" /> : <FiShare2 aria-hidden="true" />}

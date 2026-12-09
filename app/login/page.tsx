@@ -1,5 +1,5 @@
 import Link from "next/link";
-import Image from "next/image";
+import BrandLockup from "../BrandLockup";
 import { FiArrowLeft } from "react-icons/fi";
 import { redirect } from "next/navigation";
 import { adminEmail, getNemuUser, isAdminUser } from "../auth";
@@ -27,8 +27,7 @@ export default async function LoginPage({
   return (
     <main className="login-page">
       <Link className="login-brand" href="/">
-        <Image src="/favicon.svg" alt="" width={32} height={32} />
-        <strong>NEMU Link Bio</strong>
+        <BrandLockup />
       </Link>
       <section className="login-card login-card-admin">
         <div className="login-copy">

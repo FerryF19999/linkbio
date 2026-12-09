@@ -1,0 +1,26 @@
+.lockup {
+  --brand-mark: 36px;
+  --brand-name: 28px;
+  --brand-label: 17px;
+  --brand-gap: 8px;
+  --brand-divider-gap: 14px;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: var(--brand-gap);
+  white-space: nowrap;
+  line-height: 1;
+}
+.lockup > .mark { width: var(--brand-mark); height: var(--brand-mark); flex-shrink: 0; }
+.lockup > .wordmark { font-size: var(--brand-name); font-weight: 780; letter-spacing: -.04em; color: #252030; }
+.lockup > .descriptor { display: inline-flex; align-items: center; min-height: 1.5em; border-left: 1px solid #dcd8e2; margin-left: 4px; padding-left: var(--brand-divider-gap); font-size: var(--brand-label); font-weight: 400; letter-spacing: 0; color: #66606f; }
+.lockup[data-size="compact"] { --brand-mark: 28px; --brand-name: 21px; --brand-label: 13px; --brand-gap: 6px; --brand-divider-gap: 10px; }
+.lockup[data-size="mini"] { --brand-mark: 16px; --brand-name: 12px; --brand-label: 9px; --brand-gap: 4px; --brand-divider-gap: 6px; }
+.lockup[data-inherit-color] > .wordmark, .lockup[data-inherit-color] > .descriptor { color: inherit; }
+.lockup[data-inherit-color] > .descriptor { border-color: color-mix(in srgb, currentColor 22%, transparent); }
+@media (max-width: 860px) {
+  .lockup[data-size="default"] { --brand-mark: 28px; --brand-name: 21px; --brand-label: 13px; --brand-gap: 6px; --brand-divider-gap: 10px; }
+}
+@media (max-width: 390px) {
+  .lockup:not([data-size="mini"]) { --brand-mark: 24px; --brand-name: 18px; --brand-label: 11px; --brand-gap: 5px; --brand-divider-gap: 8px; }
+}

@@ -123,12 +123,6 @@
   padding-inline: 8px;
   border-bottom: 1px solid var(--rule);
 }
-.brand > span {
-  width: 34px;
-  height: 34px;
-  flex: none;
-  background: url("/favicon.svg") center / contain no-repeat;
-}
 .workspace :global(.sidebar) nav { margin: 16px 0 30px; }
 .workspace :global(.sidebar) nav > div + div { margin-top: 12px; }
 .workspace :global(.sidebar) nav p {

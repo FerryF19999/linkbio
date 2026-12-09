@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import BrandLockup from "../BrandLockup";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import type { IconType } from "react-icons";
 import { FaLinkedin } from "react-icons/fa6";
@@ -529,7 +530,7 @@ function PublicPreview({
   return (
     <div className={`public-preview pattern-${theme.pattern ?? "none"}`} style={{ background: theme.bg, color: theme.text }}>
       <div className={styles.previewBrand}>
-        <strong><i aria-hidden="true" />NEMU Link Bio</strong>
+        <BrandLockup size="mini" inheritColor />
         <button aria-label="Copy profile link" onClick={onCopyLink}><FiShare2 aria-hidden="true" /></button>
       </div>
       <div className={styles.previewIdentity}>
@@ -1013,7 +1014,7 @@ function Dashboard({
     <main className={`dashboard ${styles.workspace}`} data-section={activeNav}>
       <aside className="sidebar" inert={mobilePreview}>
         <Link href="/" className={styles.brand}>
-          <span aria-hidden="true" /><strong>NEMU Link Bio</strong>
+          <BrandLockup size="compact" />
         </Link>
         <nav aria-label="Workspace">
           {navGroups.map(({ title, items }) => (
