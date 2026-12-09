@@ -376,7 +376,7 @@ export default function PublicProfileClient({
             )}
           </div>
         </div>
-        <footer className={styles.footer}>Powered by NEMU AI</footer>
+        <footer className={styles.footer}>Powered by NEMU</footer>
       </div>
     </main>
   );

@@ -80,7 +80,7 @@ export default async function LandingPage() {
       </main>
       <footer className={styles.footer}>
         <Link href="/" aria-label="NEMU Link Bio, beranda"><BrandLockup size="compact" /></Link>
-        <span>Powered by NEMU AI</span><span>© 2026 NEMU AI</span>
+        <span>Powered by NEMU</span><span>© 2026 NEMU AI</span>
       </footer>
     </div>
   );

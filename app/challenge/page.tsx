@@ -66,7 +66,7 @@ export default function ChallengePage() {
 
       <footer className="challenge-footer">
         <span>✦ nemu.ai</span>
-        <p>Buatan Indonesia 🇮🇩 · Powered by NEMU AI</p>
+        <p>Buatan Indonesia 🇮🇩 · Powered by NEMU</p>
         <Link href="/nemu-ai">Kembali ke NEMU Link Bio</Link>
       </footer>
     </main>

@@ -18,3 +18,11 @@ test('primary brand placements share one lockup implementation', async () => {
     assert.match(source, /<BrandLockup/);
   }
 });
+
+test('visible attribution uses Powered by NEMU without renaming the product', async () => {
+  for (const file of ['app/HeroShowcase.tsx', 'app/challenge/page.tsx', 'app/page.tsx', 'app/[slug]/PublicProfileClient.tsx']) {
+    const source = await readFile(new URL('../' + file, import.meta.url), 'utf8');
+    assert.match(source, /Powered by NEMU/);
+    assert.doesNotMatch(source, /Powered by NEMU AI/);
+  }
+});

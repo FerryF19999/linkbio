@@ -38,7 +38,7 @@ export default function HeroShowcase() {
             <a href="https://cekhargadisini.com/"><FiTag aria-hidden="true" /><span>Cek harga barangmu</span><FiArrowUpRight aria-hidden="true" /></a>
             <a href="https://seller.nemu-ai.com/register"><FiGlobe aria-hidden="true" /><span>Daftar jadi seller</span><FiArrowUpRight aria-hidden="true" /></a>
           </div>
-          <span className={styles.credit}>Powered by NEMU AI</span>
+          <span className={styles.credit}>Powered by NEMU</span>
         </div>
       </div>
       <fieldset className={styles.themes}>
