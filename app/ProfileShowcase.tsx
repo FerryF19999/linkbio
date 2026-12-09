@@ -1,54 +1,28 @@
 import Image from "next/image";
 import Link from "next/link";
-import { FiArrowUpRight } from "react-icons/fi";
+import { FiArrowRight, FiArrowUpRight } from "react-icons/fi";
 import styles from "./ProfileShowcase.module.css";
 
 const profiles = [
-  {
-    name: "NEMU AI",
-    description: "Marketplace Indonesia",
-    href: "/nemu-ai",
-    photo: "/showcase-market.webp",
-    logo: "/favicon.svg",
-  },
-  {
-    name: "Cek Harga di Sini",
-    description: "Estimasi harga barang dengan AI",
-    href: "/cekhargadisini",
-    photo: "/showcase-camera.webp",
-    logo: "/cekhargadisini-logo.svg",
-  },
-  {
-    name: "Nourri Active",
-    description: "Catatan olahraga dan makanan",
-    href: "/nourriactive",
-    photo: "/og-nourri.webp",
-    logo: "/nourri-icon.png",
-  },
+  { name: "NEMU AI", description: "Marketplace buatan Indonesia", href: "/nemu-ai", logo: "/favicon.svg", theme: "nemu", links: ["Belanja di Marketplace NEMU AI", "Snap List Sell"] },
+  { name: "Cek Harga di Sini", description: "Estimasi harga barang dengan AI", href: "/cekhargadisini", logo: "/cekhargadisini-logo.svg", theme: "cekharga", links: ["Cek Harga Barang Sekarang", "Lihat Lebih Banyak di NEMU"] },
+  { name: "Nourri Active", description: "Catatan olahraga dan makanan", href: "/nourriactive", logo: "/nourri-icon.png", theme: "nourri", links: ["Rekam olahraga dengan Nourri Active", "Catat makanan dengan Nourri Nutrition"] },
 ];
 
 export default function ProfileShowcase() {
   return (
     <section id="showcase" className={styles.section} aria-labelledby="showcase-title">
-      <div className={styles.inner}>
-        <h2 id="showcase-title">Lihat contoh profil.</h2>
-        <div className={styles.gallery}>
-          {profiles.map((profile) => (
-            <Link href={profile.href} key={profile.href} className={styles.profile} aria-label={`Buka profil ${profile.name}`}>
-              <div className={styles.poster}>
-                <Image src={profile.photo} fill alt="" sizes="(max-width: 819px) 90vw, (max-width: 1480px) 30vw, 440px" />
-              </div>
-              <div className={styles.caption}>
-                <span className={styles.logo}><Image src={profile.logo} width={26} height={26} alt="" /></span>
-                <div className={styles.name}>
-                  <h3>{profile.name}</h3>
-                  <p>{profile.description}</p>
-                </div>
-                <span className={styles.arrow}><FiArrowUpRight aria-hidden="true" /></span>
-              </div>
-            </Link>
-          ))}
-        </div>
+      <div className={styles.heading}><div><p>BUKAN SEKADAR CONTOH.</p><h2 id="showcase-title">Lihat langsung. Temukan inspirasimu.</h2></div><span>Profil nyata yang bisa kamu jelajahi.</span></div>
+      <div className={styles.gallery}>
+        {profiles.map((profile) => <Link href={profile.href} key={profile.href} className={styles.card} aria-label={`Buka profil ${profile.name}`}>
+          <div className={styles.preview} data-theme={profile.theme}>
+            <span className={styles.logo}><Image src={profile.logo} width={42} height={42} alt="" /></span>
+            <strong>{profile.name}</strong><span className={styles.description}>{profile.description}</span>
+            <div className={styles.sampleLinks} aria-hidden="true">{profile.links.map((label) => <span key={label}>{label}<FiArrowUpRight /></span>)}</div>
+            <span className={styles.previewFooter}>NEMU Link Bio</span>
+          </div>
+          <div className={styles.caption}><span>{profile.href}</span><FiArrowRight aria-hidden="true" /></div>
+        </Link>)}
       </div>
     </section>
   );

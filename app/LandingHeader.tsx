@@ -46,6 +46,7 @@ export default function LandingHeader({ isAdmin }: { isAdmin: boolean }) {
         }
       }}
     >
+      <a className={styles.skipLink} href="#main-content">Lewati ke konten utama</a>
       <div className={styles.bar}>
         <Link className={styles.brand} href="/" aria-label="NEMU Link Bio, beranda">
           <Image src="/favicon.svg" alt="" width={30} height={30} />

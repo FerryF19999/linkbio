@@ -1,50 +1,34 @@
 "use client";
 
-import { useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
-import { FiArrowUpRight, FiCheck, FiShoppingBag, FiShoppingCart } from "react-icons/fi";
+import QRCode from "react-qr-code";
+import { FiArrowUpRight, FiBarChart2, FiLink, FiSliders } from "react-icons/fi";
 import styles from "./landing.module.css";
 
-const themes = [
-  { id: "classic", name: "Klasik", color: "#e6e4ee" },
-  { id: "violet", name: "Violet", color: "#9252c9" },
-  { id: "forest", name: "Hutan", color: "#164f41" },
-  { id: "midnight", name: "Malam", color: "#202024" },
-] as const;
+const features = [
+  { Icon: FiLink, title: "Semua tujuan, satu tautan.", text: "Toko, konten, dan media sosial. Ubah tautanmu tanpa mengganti alamat profil." },
+  { Icon: FiSliders, title: "Tampilan yang terasa kamu.", text: "Pilih tema, pasang logo, dan susun tautan sesuai kebutuhanmu." },
+  { Icon: FiBarChart2, title: "Tahu apa yang menarik perhatian.", text: "Lihat kunjungan dan klik tautan dari dashboard, bukan sekadar menebak." },
+];
 
 export default function ThemePreview() {
-  const [selected, setSelected] = useState<(typeof themes)[number]["id"]>("violet");
-
   return (
-    <section className={styles.themes} id="features" aria-labelledby="theme-heading">
+    <section id="features" className={styles.features} aria-labelledby="features-title">
       <div className={styles.split}>
-        <div className={styles.themeCopy}>
-          <h2 id="theme-heading">Pilih tema profilmu.</h2>
-          <p>Pilih tema untuk melihat perubahan warna di contoh profil ini.</p>
-          <fieldset className={styles.swatches}>
-            <legend className="visually-hidden">Tema contoh profil</legend>
-            {themes.map(({ id, name, color }) => (
-              <label key={id}>
-                <input type="radio" name="preview-theme" value={id} checked={selected === id} onChange={() => setSelected(id)} />
-                <span className={styles.swatch} style={{ background: color }}>
-                  {selected === id && <FiCheck color={id === "classic" ? "#252031" : "#fff"} aria-hidden="true" />}
-                </span>
-                {name}
-              </label>
-            ))}
-          </fieldset>
-        </div>
-        <div className={styles.demo} data-theme={selected} aria-label="Pratinjau tema">
-          <div className={styles.sampleProfile}>
-            <span className={styles.sampleAvatar}><Image alt="" src="/favicon.svg" width={34} height={34} /></span>
-            <strong>@nemu.ai</strong><span>Marketplace buatan Indonesia</span>
-            <div className={styles.sampleRows}>
-              <a href="https://shop.nemu-ai.com/"><FiShoppingBag aria-hidden="true" />Belanja di NEMU<FiArrowUpRight aria-hidden="true" /></a>
-              <a href="https://seller.nemu-ai.com/register"><FiShoppingCart aria-hidden="true" />Daftar jadi seller<FiArrowUpRight aria-hidden="true" /></a>
-            </div>
-            <Link href="/nemu-ai">Buka profil asli <FiArrowUpRight aria-hidden="true" /></Link>
+        <div>
+          <h2 id="features-title">Simpel dibagikan.<br />Mudah dikelola.</h2>
+          <div className={styles.featureList}>
+            {features.map(({ Icon, title, text }) => <div key={title} className={styles.feature}>
+              <Icon aria-hidden="true" /><div><h3>{title}</h3><p>{text}</p></div>
+            </div>)}
           </div>
+        </div>
+        <div className={styles.qrPanel}>
+          <span className={styles.qrLabel}>DARI LAYAR KE DUNIA NYATA.</span>
+          <div className={styles.qrCode}><QRCode value="https://linkbio.nemu-ai.com/nemu-ai" size={164} fgColor="#35225e" title="Kode QR profil NEMU AI" /></div>
+          <h3>Satu scan. Langsung terhubung.</h3>
+          <p>Bagikan profil lewat kode QR untuk kemasan, meja toko, atau kartu namamu.</p>
+          <Link href="/nemu-ai">Buka profil NEMU AI <FiArrowUpRight aria-hidden="true" /></Link>
         </div>
       </div>
     </section>

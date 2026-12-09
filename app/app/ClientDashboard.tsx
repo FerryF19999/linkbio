@@ -6,11 +6,12 @@ import type { IconType } from "react-icons";
 import { FaLinkedin } from "react-icons/fa6";
 import {
   FiArchive, FiArrowDown, FiArrowUp, FiArrowUpRight, FiBarChart2, FiClock,
-  FiCopy, FiEdit3, FiExternalLink, FiEye, FiFolderPlus, FiGlobe, FiGrid,
+  FiCheck, FiCopy, FiEdit3, FiExternalLink, FiEye, FiFolderPlus, FiGlobe, FiGrid,
   FiLink, FiLogOut, FiMail, FiMoreHorizontal, FiPlus, FiRotateCcw, FiShare2,
   FiShoppingBag, FiSliders, FiStar, FiUsers, FiX,
 } from "react-icons/fi";
 import { destinationLabel } from "@/lib/profile-links";
+import { groupNemuLinks } from "@/lib/profile-groups";
 import { trackedProfiles } from "@/lib/tracked-profiles";
 import styles from "./Editor.module.css";
 import QRCode from "react-qr-code";
@@ -306,6 +307,23 @@ const navGroups: { title: string; items: NavigationItem[] }[] = [
   { title: "My page", items: navItems }, { title: "Grow", items: growItems },
 ];
 const mobileItems = [navItems[0], navItems[2], growItems[0], growItems[2]];
+const navLabels: Record<string, string> = {
+  Links: "Tautan", Shop: "Produk", Design: "Tampilan", Audience: "Audiens",
+  Waitlist: "Daftar akses", Challenge: "Challenge", Insights: "Analytics",
+  Share: "Bagikan", "Email capture": "Form email", "QR code": "Kode QR",
+};
+const sectionDescriptions: Record<string, string> = {
+  Links: "Atur profil dan tujuan setiap tautanmu.",
+  Design: "Pilih tampilan yang sesuai dengan brand kamu.",
+  Insights: "Lihat kunjungan, klik, dan sumber traffic.",
+  Waitlist: "Kelola pendaftar akses awal NEMU Link Bio.",
+  Challenge: "Lihat peserta dan konten yang didaftarkan.",
+  Shop: "Kelola produk yang tampil di profilmu.",
+  Audience: "Kelola orang yang mengikuti kabar darimu.",
+  Share: "Bagikan profilmu dengan satu tautan.",
+  "QR code": "Bawa profilmu ke kemasan, meja, atau kartu nama.",
+  "Email capture": "Atur formulir email di halaman profil.",
+};
 
 function ThemePreview({ theme, selected, onClick, compact = false }: { theme: Theme; selected?: boolean; onClick?: () => void; compact?: boolean }) {
   return (
@@ -519,13 +537,15 @@ function PublicPreview({
         <h2>@{name || "yourname"}</h2>
       </div>
       {bio && <p className={styles.previewBio}>{bio}</p>}
-      <div className="preview-socials">
+      <div className="preview-socials" hidden>
         {links.filter((link) => link.enabled && link.kind !== "collection" && ["instagram", "tiktok", "linkedin", "youtube", "facebook", "x", "threads", "whatsapp"].includes(link.icon)).slice(0, 6).map((link) => (
           <a key={link.id} href={link.url || "#"} target="_blank" rel="noreferrer" aria-label={link.title || link.icon} onClick={() => onLinkClick?.(link.id)}><SocialIcon name={link.icon} title={link.title} /></a>
         ))}
       </div>
       <div className="preview-links">
-        {links.filter((link) => link.enabled).map((link) => link.kind === "collection" ? (
+        {groupNemuLinks(links.filter((link) => link.enabled)).map((group) => <Fragment key={group.title || "all"}>
+          {group.title && <h3 className="preview-collection">{group.title}</h3>}
+          {group.links.map((link) => link.kind === "collection" ? (
           <h3 className="preview-collection" key={link.id}>{link.title || "Collection"}</h3>
         ) : (
             <a
@@ -548,7 +568,7 @@ function PublicPreview({
               </span>
               <strong>{link.featured && <small className="featured-badge">{link.badge || "Fitur Baru"}</small>}{link.title || destinationLabel(link.url) || "Buka tautan"}{!link.featured && link.title && <small>{destinationLabel(link.url)}</small>}</strong><FiArrowUpRight aria-hidden="true" />
             </a>
-          ))}
+          ))}</Fragment>)}
         {products.filter((product) => product.enabled).map((product) => (
           <a key={product.id} href={product.url || "#"} target="_blank" rel="noreferrer" className="product-preview-link" style={{ background: theme.button, color: theme.buttonText, borderColor: theme.pattern === "outline" ? theme.text : "transparent" }}>
             <span><FiShoppingBag aria-hidden="true" /></span><strong>{product.title}<small>{product.price}</small></strong><FiArrowUpRight aria-hidden="true" />
@@ -590,6 +610,8 @@ function Dashboard({
   const [mobilePreview, setMobilePreview] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [toast, setToast] = useState("");
+  const [saveState, setSaveState] = useState<"waiting" | "saving" | "saved" | "error">("waiting");
+  const [saveVersion, setSaveVersion] = useState(0);
   const [waitlistEntries, setWaitlistEntries] = useState<WaitlistEntry[]>([]);
   const [waitlistLoading, setWaitlistLoading] = useState(false);
   const [waitlistError, setWaitlistError] = useState("");
@@ -741,15 +763,21 @@ function Dashboard({
     };
     localStorage.setItem("linkspark-profile", JSON.stringify(savedProfile));
     if (!publicId) return;
+    queueMicrotask(() => setSaveState("waiting"));
+    let cancelled = false;
     const syncTimer = window.setTimeout(() => {
+      setSaveState("saving");
       void fetchAdminResource("/api/profile", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ publicId, profile: savedProfile }),
-      }).catch(() => undefined);
+      }).then((response) => {
+        if (!response.ok) throw new Error("Save failed");
+        if (!cancelled) setSaveState("saved");
+      }).catch(() => { if (!cancelled) setSaveState("error"); });
     }, 700);
-    return () => window.clearTimeout(syncTimer);
-  }, [themeId, links, name, bio, profileImage, archive, products, subscribers, emailCapture, publicId]);
+    return () => { cancelled = true; window.clearTimeout(syncTimer); };
+  }, [themeId, links, name, bio, profileImage, archive, products, subscribers, emailCapture, publicId, saveVersion]);
 
   useEffect(() => {
     if (activeNav !== "Waitlist") return;
@@ -982,7 +1010,7 @@ function Dashboard({
   };
 
   return (
-    <main className={`dashboard ${styles.workspace}`}>
+    <main className={`dashboard ${styles.workspace}`} data-section={activeNav}>
       <aside className="sidebar" inert={mobilePreview}>
         <Link href="/" className={styles.brand}>
           <span aria-hidden="true" /><strong>NEMU Link Bio</strong>
@@ -990,39 +1018,39 @@ function Dashboard({
         <nav aria-label="Workspace">
           {navGroups.map(({ title, items }) => (
             <div key={title}>
-              <p>{title}</p>
+              <p>{title === "My page" ? "HALAMAN SAYA" : "BAGIKAN & TUMBUH"}</p>
               {items.map(([label, Icon]) => (
                 <button key={label} className={activeNav === label ? "active" : ""} aria-current={activeNav === label ? "page" : undefined} onClick={() => selectSection(label)}>
-                  <Icon aria-hidden="true" />{label}
+                  <Icon aria-hidden="true" />{navLabels[label] || label}
                 </button>
               ))}
             </div>
           ))}
         </nav>
         <footer className={styles.sidebarFooter}>
-          <button onClick={onReset}><FiRotateCcw aria-hidden="true" />Restart onboarding</button>
-          <Link href="/auth/signout"><FiLogOut aria-hidden="true" />Sign out</Link>
+          <button onClick={onReset}><FiRotateCcw aria-hidden="true" />Atur ulang profil</button>
+          <Link href="/auth/signout"><FiLogOut aria-hidden="true" />Keluar</Link>
         </footer>
       </aside>
 
       <nav className="mobile-bottom-nav" aria-label="Mobile navigation" inert={mobilePreview}>
         {mobileItems.map(([item, Icon]) => (
           <button key={item} className={activeNav === item ? "active" : ""} aria-current={activeNav === item ? "page" : undefined} onClick={() => selectSection(item)}>
-            <Icon aria-hidden="true" /><b>{item}</b>
+            <Icon aria-hidden="true" /><b>{navLabels[item] || item}</b>
           </button>
         ))}
         <button className={mobileMenuOpen || !mobileItems.some(([label]) => label === activeNav) ? "active" : ""} onClick={() => { toolsDialog.current?.showModal(); setMobileMenuOpen(true); }} aria-haspopup="dialog" aria-expanded={mobileMenuOpen} aria-controls="editor-tools">
-          <FiMoreHorizontal aria-hidden="true" /><b>More</b>
+          <FiMoreHorizontal aria-hidden="true" /><b>Lainnya</b>
         </button>
       </nav>
 
       <dialog id="editor-tools" ref={toolsDialog} className={styles.toolsDialog} onClose={() => setMobileMenuOpen(false)} onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close(); }} aria-labelledby="editor-tools-title">
         <section className="mobile-menu-sheet">
-          <div><strong id="editor-tools-title">All tools</strong><button onClick={() => toolsDialog.current?.close()} aria-label="Close menu"><FiX /></button></div>
+          <div><strong id="editor-tools-title">Semua menu</strong><button onClick={() => toolsDialog.current?.close()} aria-label="Close menu"><FiX /></button></div>
           <nav>
             {[...navItems, ...growItems].map(([item, Icon]) => (
               <button key={item} className={activeNav === item ? "active" : ""} aria-current={activeNav === item ? "page" : undefined} onClick={() => selectSection(item)}>
-                <Icon aria-hidden="true" /><b>{item}</b>
+                <Icon aria-hidden="true" /><b>{navLabels[item] || item}</b>
               </button>
             ))}
           </nav>
@@ -1033,54 +1061,56 @@ function Dashboard({
 
       <section className="editor" ref={editorPanel} inert={mobilePreview}>
         <header className="editor-header">
-          <h1>{activeNav}</h1>
+          <div className={styles.headerTitle}><h1>{navLabels[activeNav] || activeNav}</h1><p>{sectionDescriptions[activeNav]}</p></div>
           <div className="header-actions">
-            <button className={styles.previewTrigger} ref={previewTrigger} aria-label="Preview page" aria-expanded={mobilePreview} aria-controls="page-preview" onClick={() => setMobilePreview(true)}><FiEye aria-hidden="true" /><b>Preview</b></button>
-            <button onClick={copyProfile} aria-label="Copy profile link"><FiCopy aria-hidden="true" /><b>Copy link</b></button>
+            <span className={styles.saveStatus} data-state={saveState} role="status">{saveState === "saved" ? <FiCheck aria-hidden="true" /> : <i aria-hidden="true" />}<span>{saveState === "saved" ? "Tersimpan" : saveState === "error" ? "Gagal menyimpan" : saveState === "saving" ? "Menyimpan…" : "Menyiapkan…"}</span>{saveState === "error" && <button onClick={() => setSaveVersion((value) => value + 1)}>Coba lagi</button>}</span>
+            <button className={styles.previewTrigger} ref={previewTrigger} aria-label="Preview page" aria-expanded={mobilePreview} aria-controls="page-preview" onClick={() => setMobilePreview(true)}><FiEye aria-hidden="true" /><b>Pratinjau</b></button>
+            <button onClick={copyProfile} aria-label="Copy profile link"><FiCopy aria-hidden="true" /><b>Salin link</b></button>
           </div>
         </header>
 
         {activeNav === "Links" && (
           <div className="links-editor">
+            <div className={styles.publicAddress}><span><FiGlobe aria-hidden="true" />HALAMAN PUBLIK KAMU</span><a href={publicUrl} target="_blank" rel="noreferrer">{publicUrl.replace("https://", "")}<FiArrowUpRight aria-hidden="true" /></a></div>
             <section className={styles.profile} aria-label="Edit profile">
               <button className={`profile-thumb ${profileImage ? "has-image" : ""}`} style={profileImage ? { backgroundImage: `url(${profileImage})` } : undefined} onClick={() => profileFileRef.current?.click()} aria-label="Change profile image">{profileImage ? "" : (name || "N").slice(0, 2).toUpperCase()}<i><FiEdit3 aria-hidden="true" /></i></button>
               <input ref={profileFileRef} hidden type="file" accept="image/*" onChange={(event) => uploadProfileImage(event.target.files?.[0])} />
               <div>
-                <label>Profile name<input value={name} onChange={(e) => setName(e.target.value.replace(/\s/g, "").slice(0, 24))} aria-label="Profile username" /></label>
-                <label>Bio<input value={bio} onChange={(e) => setBio(e.target.value.slice(0, 160))} placeholder="Add a short bio" aria-label="Profile bio" /></label>
+                <label>Nama profil<input value={name} onChange={(e) => setName(e.target.value.replace(/\s/g, "").slice(0, 24))} aria-label="Profile username" /></label>
+                <label>Bio<textarea value={bio} onChange={(e) => setBio(e.target.value.slice(0, 160))} maxLength={160} rows={3} placeholder="Ceritakan profilmu secara singkat" aria-label="Profile bio" /></label>
               </div>
             </section>
 
             <div className={styles.linkHeading}>
-              <h2>Your links</h2>
-              <button className={styles.addLink} onClick={addLink}><FiPlus aria-hidden="true" />Add link</button>
+              <div><h2>Tautanmu</h2><p className={styles.linkHint}>Ubah judul, tujuan, dan urutannya di sini.</p></div>
+              <button className={styles.addLink} onClick={addLink}><FiPlus aria-hidden="true" />Tambah tautan</button>
             </div>
             <div className={styles.secondaryActions}>
-              <button onClick={addCollection}><FiFolderPlus aria-hidden="true" />Add collection</button>
-              <button onClick={() => setShowArchive((open) => !open)} aria-expanded={showArchive}><FiArchive aria-hidden="true" />Archive ({archive.length})</button>
+              <button onClick={addCollection}><FiFolderPlus aria-hidden="true" />Tambah kategori</button>
+              <button onClick={() => setShowArchive((open) => !open)} aria-expanded={showArchive}><FiArchive aria-hidden="true" />Arsip ({archive.length})</button>
             </div>
 
             {showArchive && (
               <div className="archive-panel">
-                <div className="section-title"><div><h2>Archive</h2><p>Restore a link or remove it permanently.</p></div><button onClick={() => setShowArchive(false)} aria-label="Close archive"><FiX /></button></div>
-                {archive.length === 0 ? <p className="archive-empty">Nothing archived yet.</p> : archive.map((item) => (
+                <div className="section-title"><div><h2>Arsip tautan</h2><p>Pulihkan tautan yang ingin ditampilkan kembali.</p></div><button onClick={() => setShowArchive(false)} aria-label="Close archive"><FiX /></button></div>
+                {archive.length === 0 ? <p className="archive-empty">Belum ada tautan di arsip.</p> : archive.map((item) => (
                   <div className="archive-item" key={item.id}>
                     <SocialIcon name={item.icon} title={item.title} /><strong>{item.title}</strong>
-                    <button onClick={() => { setLinks((linksNow) => [...linksNow, item]); setArchive((items) => items.filter((entry) => entry.id !== item.id)); }}>Restore</button>
-                    <button onClick={() => setArchive((items) => items.filter((entry) => entry.id !== item.id))}>Delete</button>
+                    <button onClick={() => { setLinks((linksNow) => [...linksNow, item]); setArchive((items) => items.filter((entry) => entry.id !== item.id)); }}>Pulihkan</button>
+                    <button onClick={() => setArchive((items) => items.filter((entry) => entry.id !== item.id))}>Hapus permanen</button>
                   </div>
                 ))}
               </div>
             )}
 
             <div className="link-stack">
-              {links.length === 0 && <p className={styles.emptyLinks}>Add your first link to display it on your page.</p>}
+              {links.length === 0 && <p className={styles.emptyLinks}>Tambahkan tautan pertamamu agar tampil di halaman profil.</p>}
               {links.map((link, index) => (
                 <article className={styles.linkCard} key={link.id}>
                   <div className={styles.cardFields}>
                     <span className={styles.platform} style={{ color: link.color }}>{link.kind === "collection" ? <FiFolderPlus aria-hidden="true" /> : <SocialIcon name={link.icon} title={link.title} />}</span>
                     <div>
-                      <label>Title<input ref={(input) => {
+                      <label>Judul tautan<input ref={(input) => {
                         if (input && newTitleToFocus.current === link.id) {
                           newTitleToFocus.current = null;
                           input.focus();
@@ -1092,7 +1122,7 @@ function Dashboard({
                   </div>
                   <div className={styles.cardTools}>
                     <button className={styles.visibility} role="switch" aria-checked={link.enabled} aria-label={`Show ${link.title} on profile`} onClick={() => updateLink(link.id, { enabled: !link.enabled })}>
-                      <i aria-hidden="true" />{link.enabled ? "Visible" : "Hidden"}
+                      <i aria-hidden="true" />{link.enabled ? "Tampil" : "Tersembunyi"}
                     </button>
                     {trafficUpdatedAt && link.kind !== "collection" && <span className={styles.clickCount}>{nemuLinkClickCounts.get(String(link.id)) ?? 0} clicks</span>}
                     <div>
@@ -1110,7 +1140,7 @@ function Dashboard({
 
         {activeNav === "Design" && (
           <div className="design-editor">
-            <div className="section-title"><div><h2>Choose your look</h2><p>Make every visit feel unmistakably yours.</p></div><span>{themes.length} styles</span></div>
+            <div className="section-title"><div><h2>Pilih tampilanmu</h2><p>Warna dan tema yang sesuai dengan brand kamu.</p></div><span>{themes.length} tema</span></div>
             <div className="dashboard-theme-grid">
               {themes.map((item) => <ThemePreview key={item.id} theme={item} compact selected={themeId === item.id} onClick={() => setThemeId(item.id)} />)}
             </div>
@@ -1530,7 +1560,7 @@ function Dashboard({
 
         {(activeNav === "Share" || activeNav === "QR code") && (
           <div className="utility-panel share-panel">
-            <div className="section-title"><div><h2>Share your page</h2><p>Copy your URL or download a QR code.</p></div></div>
+            <div className="section-title"><div><h2>Bagikan halamanmu</h2><p>Salin tautan atau unduh kode QR profil.</p></div></div>
             <div className="share-card">
               <div className="qr-box"><QRCode id="profile-qr" value={publicUrl} size={190} bgColor="#ffffff" fgColor="#111111" /></div>
               <div className="share-details">
@@ -1548,7 +1578,7 @@ function Dashboard({
 
       <aside aria-label="Page preview" role={mobilePreview ? "dialog" : undefined} aria-modal={mobilePreview || undefined} id="page-preview" className={`preview-pane ${mobilePreview ? "open" : ""}`}>
         <div className="preview-pane-top">
-          <strong>Page preview</strong>
+          <strong>Pratinjau halaman</strong>
           <a href={publicUrl} target="_blank" rel="noreferrer" aria-label="Open public profile" title="Open public profile"><FiArrowUpRight /></a>
           <button className="close-preview" ref={closePreviewButton} onClick={() => { setMobilePreview(false); requestAnimationFrame(() => previewTrigger.current?.focus()); }} aria-label="Close preview"><FiX /></button>
         </div>

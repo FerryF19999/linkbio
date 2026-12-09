@@ -1,85 +1,38 @@
-.showcase {
-  container-type: inline-size;
-  position: relative;
-  isolation: isolate;
-  margin: 0;
-  min-width: 0;
-  width: 100%;
-  aspect-ratio: 1;
-  overflow: hidden;
-  border-radius: clamp(22px, 2.45vw, 38px);
-  background: #9d7ad6;
-}
-.photo { display: block; width: 100%; height: auto; }
-.board {
-  position: absolute;
-  inset: 25.3% 19.6% 12% 51.7%;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  justify-content: space-between;
-  color: #3f224b;
-  text-align: center;
-  pointer-events: none;
-}
-.wordmark {
-  font-family: Georgia, serif;
-  font-weight: 700;
-  font-size: 7.6cqw;
-  line-height: .77;
-  letter-spacing: -.04em;
-  color: #49245f;
-}
-.wordmark i { font-weight: 600; }
-.handle, .poweredBy, .studioLink, .collection > span:last-child {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: .65cqw;
-  line-height: 1.1;
-  font-size: 1.85cqw;
-  font-weight: 650;
-}
-.handle { font-size: 1.67cqw; }
-.handle svg { width: 1.65cqw; height: 1.65cqw; }
-.collection {
-  overflow: hidden;
-  border: .2cqw solid #482756;
-  border-radius: 1.9cqw;
-  background: #ecfcc3;
-}
-.productPhoto {
-  display: block;
-  aspect-ratio: 1.6;
-  background: #a37bda url("/hero-studio-koleksi.webp") center 55% / cover no-repeat;
-}
-.collection > span:last-child, .studioLink {
-  justify-content: space-between;
-  padding: 1.35cqw 1.55cqw;
-  font-size: 1.91cqw;
-}
-.collection svg, .studioLink svg { width: 1.85cqw; height: 1.85cqw; }
-.studioLink {
-  border-radius: 1.6cqw;
-  border: .2cqw solid #482756;
-  background: #e3d4ff;
-}
-.poweredBy { font-size: 1.45cqw; }
-.poweredBy i {
-  width: 1.9cqw;
-  height: 1.9cqw;
-  background: currentColor;
-  mask: url("/favicon.svg") center / contain no-repeat;
-}
-.caption {
-  position: absolute;
-  bottom: 1.7%;
-  right: 2.2%;
-  border-radius: 2em;
-  background: #f1eaf9;
-  color: #422b53;
-  padding: .46em .82em;
-  font-size: clamp(10px, 1.53cqw, 13px);
-  line-height: 1.1;
-  font-weight: 600;
-}
+.showcase { width: 100%; max-width: 500px; justify-self: end; }
+.previewLabel { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0 6px 14px; font-size: 11px; font-weight: 700; letter-spacing: .1em; color: #696471; }
+.previewLabel span:last-child { font-size: 12px; letter-spacing: 0; font-weight: 450; }
+.canvas { padding: 26px 45px; background: #eeebf6; border: 1px solid #e5e1ed; border-radius: 28px; }
+.profile { --profile-bg: #f1eaff; --profile-ink: #292036; --link-bg: #fff; --link-line: transparent; padding: 14px 18px 22px; background: var(--profile-bg); color: var(--profile-ink); border: 1px solid rgb(50 30 80 / 9%); border-radius: 20px; box-shadow: 0 16px 32px rgb(40 20 70 / 7%); transition: background-color .2s, color .2s; }
+.profile[data-theme="classic"] { --profile-bg: #faf9f6; --profile-ink: #302e2a; --link-bg: #fff; --link-line: #ddd9d2; }
+.profile[data-theme="forest"] { --profile-bg: #204a3e; --profile-ink: #f0f5e8; --link-bg: #edf4de; }
+.profile[data-theme="midnight"] { --profile-bg: #20202d; --profile-ink: #f6f4ff; --link-bg: #383747; --link-line: #535163; }
+.address { min-height: 44px; padding: 0 0 10px; border-bottom: 1px solid color-mix(in srgb, var(--profile-ink) 12%, transparent); display: flex; align-items: center; gap: 8px; color: inherit; text-decoration: none; font-size: 10px; }
+.address span { flex: 1; }
+.address svg { flex-shrink: 0; width: 13px; height: 13px; }
+.identity { text-align: center; padding: 22px 0 13px; }
+.avatar { width: 66px; height: 66px; margin: 0 auto 10px; display: grid; place-items: center; border-radius: 22px; background: white; }
+.identity h2 { font-size: 22px; line-height: 1.2; font-weight: 760; letter-spacing: -.04em; margin: 0 0 6px; }
+.identity p { font-size: 12px; line-height: 1.5; margin: 0; }
+.socials { display: flex; justify-content: center; gap: 4px; margin-top: 7px; }
+.socials a { width: 44px; height: 44px; display: grid; place-items: center; color: inherit; font-size: 18px; border-radius: 10px; }
+.links { display: grid; gap: 9px; }
+.links a { min-height: 55px; padding: 12px; display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--profile-ink); background: var(--link-bg); border: 1px solid var(--link-line); border-radius: 10px; font-size: 12px; font-weight: 650; transition: transform .16s; }
+.profile[data-theme="forest"] .links a { color: #204a3e; }
+.links span { flex: 1; }
+.links svg { width: 17px; height: 17px; flex-shrink: 0; }
+.links svg:last-child { width: 14px; }
+.credit { display: block; text-align: center; margin-top: 22px; font-size: 9px; font-weight: 600; }
+.themes { display: flex; align-items: center; gap: 4px; border: 0; padding: 12px 0 0; margin: 0; }
+.themes legend { float: left; padding: 0; margin-right: 10px; line-height: 44px; font-size: 13px; color: #5e5966; }
+.themes label { position: relative; display: grid; place-items: center; width: 44px; height: 44px; cursor: pointer; }
+.themes input { position: absolute; width: 100%; height: 100%; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.themes label > span:not(:last-child) { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: white; border: 1px solid rgb(0 0 0 / 10%); }
+.themes label:nth-of-type(2) > span { color: #36312e; }
+.themes input:checked + span { outline: 2px solid #704bfd; outline-offset: 3px; }
+.themes input:focus-visible + span { outline: 3px solid #362085; outline-offset: 4px; }
+.themeName { margin-left: auto; font-size: 12px; color: #5e5966; }
+@media (hover:hover) { .links a:hover { transform: translateY(-2px); } .socials a:hover { background: rgb(100 80 140 / 12%); } }
+@media (max-width: 1000px) { .canvas { padding: 22px; } }
+@media (max-width: 760px) { .showcase { justify-self: center; max-width: 440px; } .canvas { padding: 24px 32px; } }
+@media (max-width: 370px) { .canvas { padding: 18px; } .previewLabel { font-size: 9px; } .previewLabel span:last-child { font-size: 10px; } .themeName { display: none; } }
+@media (prefers-reduced-motion: reduce) { .profile, .links a { transition: none; } }

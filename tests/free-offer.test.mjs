@@ -5,7 +5,8 @@ import { readFile } from 'node:fs/promises';
 test('landing makes the service free, not only its waitlist', async () => {
   const page = await readFile(new URL('../app/page.tsx', import.meta.url), 'utf8');
   assert.match(page, /NEMU Link Bio Gratis \| Tanpa Biaya Langganan/);
-  assert.match(page, /Link bio gratis untuk karya, toko, dan kontenmu/);
+  assert.match(page, /Semua tautanmu/);
+  assert.match(page, /Satu halaman <span>gratis/);
   assert.match(page, /NEMU Link Bio gratis digunakan, tanpa biaya langganan/);
   assert.match(page, /<strong>Gratis<\/strong>/);
   assert.doesNotMatch(page, /Rp19[.,]000|19000|launchPrice|Rencana harga peluncuran|\/ bulan/);

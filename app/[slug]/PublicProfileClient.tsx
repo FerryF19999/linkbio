@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type CSSProperties } from "react";
+import { Fragment, useEffect, useState, type CSSProperties } from "react";
 import type { IconType } from "react-icons";
 import { FaLinkedin } from "react-icons/fa6";
 import { FiActivity, FiArrowUpRight, FiCamera, FiCheck, FiExternalLink, FiGlobe, FiMail, FiShare2, FiShoppingBag } from "react-icons/fi";
 import { destinationLabel } from "@/lib/profile-links";
+import { groupNemuLinks } from "@/lib/profile-groups";
 import styles from "./PublicProfile.module.css";
 import {
   SiAppstore,
@@ -193,6 +194,8 @@ export default function PublicProfileClient({
   const socials = enabledLinks.filter((link) => link.kind !== "collection" && socialIcons.has(link.icon)).slice(0, 6);
   const products = (profile.products ?? []).filter((product) => product.enabled);
   const name = profile.name || slug;
+  const isNemu = slug === "nemu-ai";
+  const linkGroups = isNemu ? groupNemuLinks(enabledLinks) : [{ title: "", links: enabledLinks }];
   const themeVariables = {
     background: theme.bg,
     color: theme.text,
@@ -285,7 +288,7 @@ export default function PublicProfileClient({
   };
 
   return (
-    <main className={styles.shell} data-theme={profile.theme} style={themeVariables}>
+    <main className={styles.shell} data-theme={profile.theme} data-profile={slug} style={themeVariables}>
       <div className={styles.frame}>
         <header className={styles.masthead}>
           <Link className={styles.brand} href="/">
@@ -304,6 +307,7 @@ export default function PublicProfileClient({
         )}
         <div className={styles.layout}>
           <section aria-labelledby="profile-name" className={styles.identity}>
+            {isNemu && <span className={styles.identityLabel}>KENALI NEMU LEBIH DEKAT</span>}
             <div
               aria-hidden="true"
               className={styles.avatar}
@@ -312,8 +316,8 @@ export default function PublicProfileClient({
               {!profile.profileImage && name.slice(0, 2).toUpperCase()}
             </div>
             <h1 id="profile-name">@{name}</h1>
-            {profile.bio && <p className={styles.bio}>{profile.bio}</p>}
-            {socials.length > 0 && (
+            {profile.bio && <p className={styles.bio}>{isNemu ? profile.bio.split("🇮🇩").map((part, index) => <Fragment key={index}>{index > 0 && <span className={styles.indonesiaFlag} role="img" aria-label="Bendera Indonesia" />}{part}</Fragment>) : profile.bio}</p>}
+            {!isNemu && socials.length > 0 && (
               <nav className={styles.socials} aria-label="Media sosial">
                 {socials.map((link) => (
                   <a key={link.id} href={link.url || "#"} target="_blank" rel="noreferrer" aria-label={link.title || link.icon} onClick={() => trackClick(link, "link")}>
@@ -325,9 +329,13 @@ export default function PublicProfileClient({
           </section>
           <div className={styles.content}>
             <section aria-label="Tautan profil" className={styles.links}>
-              {enabledLinks.map((link) => {
+              {linkGroups.map((group) => <div className={styles.linkGroup} key={group.title || "all"} data-group={group.title || undefined}>
+                {group.title && <h2 className={styles.groupTitle}>{group.title}</h2>}
+                <div className={styles.groupLinks}>{group.links.map((link) => {
                 if (link.kind === "collection") return <h2 className={styles.collection} key={link.id}>{link.title}</h2>;
                 const destination = destinationLabel(link.url);
+                const storeIcon = isNemu && destination === "play.google.com" ? "googleplay" : isNemu && destination === "apps.apple.com" ? "appstore" : "";
+                const image = storeIcon ? undefined : link.image;
                 return (
                   <a
                     key={link.id}
@@ -338,9 +346,9 @@ export default function PublicProfileClient({
                     rel="noreferrer"
                     onClick={() => trackClick(link, "link")}
                   >
-                    <span aria-hidden="true" className={styles.media} data-image={Boolean(link.image) || undefined}
-                      style={link.image ? { backgroundImage: `url("${link.image}")` } : undefined}>
-                      {!link.image && <BrandIcon name={link.icon} />}
+                    <span aria-hidden="true" className={styles.media} data-image={Boolean(image) || undefined}
+                      style={image ? { backgroundImage: `url("${image}")` } : undefined}>
+                      {!image && <BrandIcon name={storeIcon || link.icon} />}
                     </span>
                     <span className={styles.label}>
                       {link.featured && <small className={styles.badge}>{link.badge || "Fitur Baru"}</small>}
@@ -350,7 +358,7 @@ export default function PublicProfileClient({
                     <FiArrowUpRight aria-hidden="true" className={styles.arrow} />
                   </a>
                 );
-              })}
+              })}</div></div>)}
               {products.map((product) => (
                 <a className={styles.row} key={`product-${product.id}`} href={product.url || "#"} target="_blank" rel="noreferrer" onClick={() => trackClick(product, "product")}>
                   <span className={styles.media}><FiShoppingBag aria-hidden="true" /></span>

@@ -1,61 +1,24 @@
-.section {
-  background: #f9f7ff;
-  scroll-margin-top: 18px;
-}
-
-.inner {
-  width: min(1380px, calc(100% - 2 * var(--edge, 5vw)));
-  margin-inline: auto;
-  padding-block: clamp(54px, 6vw, 88px);
-}
-
-.inner h2 {
-  margin: 0;
-  color: #211b2d;
-  font-size: clamp(36px, 4.7vw, 68px);
-  font-weight: 780;
-  letter-spacing: -.04em;
-  line-height: 1.05;
-  text-align: center;
-  text-wrap: balance;
-}
-
-.gallery {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(16px, 2.3vw, 32px);
-  margin-top: clamp(25px, 3vw, 42px);
-}
-
-.profile { min-width: 0; color: #211b2d; text-decoration: none; border-radius: 16px; }
-.poster {
-  position: relative;
-  overflow: hidden;
-  aspect-ratio: 1.7;
-  border-radius: 16px;
-  background: #e6dbfa;
-}
-.profile:nth-child(2) .poster { background: #fae8af; }
-.poster img { object-fit: cover; }
-
-.caption { display: flex; align-items: center; gap: 12px; padding: 16px 2px 0; }
-.logo, .arrow { flex: none; display: grid; place-items: center; }
-.logo { width: 44px; height: 44px; border-radius: 12px; background: #fff; border: 1px solid #e2dce9; }
-.logo img { width: 26px; height: 26px; }
-.name { min-width: 0; }
-.name h3 { margin: 0; font-size: clamp(19px, 2vw, 27px); font-weight: 610; letter-spacing: -.035em; line-height: 1.15; }
-.name p { margin: 3px 0 0; color: #61576a; font-size: 14px; line-height: 1.4; }
-.arrow { width: 44px; height: 44px; margin-left: auto; border: 1px solid #cfc7d8; border-radius: 50%; }
-.arrow svg { width: 19px; height: 19px; }
-
-@media (hover: hover) {
-  .profile:hover .name h3 { text-decoration: underline; text-underline-offset: .14em; }
-  .profile:hover .arrow { color: #fff; background: #3d2b51; border-color: #3d2b51; }
-}
-
-@media (max-width: 819px) {
-  .gallery { grid-template-columns: minmax(0, 1fr); gap: 28px; }
-  .inner { padding-block: 44px; }
-  .caption { gap: 9px; padding-top: 12px; }
-  .name p { font-size: 13px; }
-}
+.section { max-width: 1180px; margin: 0 auto; padding: 88px 0 96px; border-top: 1px solid #e8e6ed; scroll-margin-top: 30px; }
+.heading { display: flex; align-items: end; justify-content: space-between; gap: 36px; margin-bottom: 32px; }
+.heading p { margin: 0 0 12px; font-size: 11px; letter-spacing: .12em; font-weight: 700; color: #65518b; }
+.heading h2 { max-width: 580px; font-size: clamp(28px, 3vw, 38px); font-weight: 650; letter-spacing: -.045em; line-height: 1.15; margin: 0; }
+.heading > span { max-width: 210px; font-size: 14px; color: #6b6574; line-height: 1.6; }
+.gallery { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 24px; }
+.card { color: inherit; text-decoration: none; min-width: 0; border-radius: 20px; }
+.preview { display: flex; flex-direction: column; align-items: center; padding: 32px 24px 20px; border-radius: 18px; background: #eee9ff; color: #2c2145; border: 1px solid rgb(60 40 90 / 7%); transition: transform .2s; }
+.preview[data-theme="cekharga"] { background: #f1f0e7; color: #38382d; }
+.preview[data-theme="nourri"] { background: #e8f0ec; color: #193d30; }
+.logo { width: 64px; height: 64px; display: grid; place-items: center; background: #fff; border-radius: 20px; margin-bottom: 12px; }
+.logo img { object-fit: contain; }
+.preview > strong { font-size: 19px; font-weight: 700; letter-spacing: -.035em; }
+.description { margin: 6px 0 22px; font-size: 12px; text-align: center; }
+.sampleLinks { width: 100%; display: grid; gap: 8px; }
+.sampleLinks > span { min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px; border-radius: 9px; background: #fff; font-size: 11px; font-weight: 550; }
+.sampleLinks svg { flex-shrink: 0; }
+.previewFooter { font-size: 9px; margin-top: 22px; }
+.caption { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 18px 4px 0; font-size: 14px; font-weight: 550; }
+.caption svg { width: 20px; height: 20px; color: #704bfd; }
+@media (hover:hover) { .card:hover .preview { transform: translateY(-4px); } }
+@media (max-width: 1240px) { .section { margin-inline: 28px; } }
+@media (max-width: 760px) { .section { margin-inline: 24px; padding: 60px 0; } .heading { display: block; } .heading > span { display: block; max-width: none; margin-top: 14px; } .gallery { grid-template-columns: 1fr; gap: 32px; } .preview { padding: 28px 24px 20px; } }
+@media (prefers-reduced-motion:reduce) { .preview { transition: none; } }
