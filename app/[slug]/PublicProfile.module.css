@@ -292,7 +292,20 @@
   .promoMark { width: 18px; height: 18px; }
   .promoBrand { padding-top: 6px; font-size: 11px; }
 }
-
+/* Dashboard preview: the phone frame is narrow even on a wide screen, so use
+   the phone sizes regardless of the window width. */
+.shell[data-preview] .promo { width: 92px; padding: 10px 6px 8px; gap: 5px; border-radius: 15px; }
+.shell[data-preview] .promo strong { font-size: 12px; }
+.shell[data-preview] .promoMark { width: 18px; height: 18px; }
+.shell[data-preview] .promoBrand { padding-top: 6px; font-size: 11px; }
+.shell[data-preview] .identity h1 { font-size: 25px; }
+/* The same phone spacing as the 760px rules above */
+.shell[data-preview] { padding-inline: 13px; }
+.shell[data-preview] .masthead { padding-block: 9px; }
+.shell[data-preview] .layout { gap: 20px; padding-block: 24px 38px; }
+.shell[data-preview] .bio { font-size: 15px; }
+.shell[data-preview] .row { grid-template-columns: 36px minmax(0, 1fr) 36px; min-height: 68px; gap: 8px; padding-inline: 10px; }
+.shell[data-preview] .media { width: 36px; }
 @media (prefers-reduced-motion: reduce) {
   .arrow { transition: none; }
   .row:hover .arrow { transform: none; }

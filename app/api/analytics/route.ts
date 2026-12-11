@@ -1,6 +1,6 @@
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 import { clientIp, rateLimit, serverError, tooManyRequests } from "@/lib/api-guard";
-import { getNemuUser, isAdminUser } from "../../auth";
+import { dashboardAccessFor, getNemuUser } from "../../auth";
 import { createHash } from "node:crypto";
 
 import { trackedProfiles } from "@/lib/tracked-profiles";
@@ -102,10 +102,6 @@ function resolveTrafficChannel(source: unknown, referrer: unknown, userAgent: st
     channelFromUserAgent(userAgent) ??
     (cleanedReferrer ? "other" : "direct")
   );
-}
-
-function startOfDay(date: Date) {
-  return new Date(date.getFullYear(), date.getMonth(), date.getDate());
 }
 
 type ClickPerformancePeriod = "daily" | "weekly" | "monthly";
@@ -374,18 +370,23 @@ export async function GET(request: Request) {
         { status: 401, headers: { "cache-control": "no-store" } },
       );
     }
-    if (!isAdminUser(user)) {
+    const access = dashboardAccessFor(user);
+    if (!access) {
       return Response.json(
-        { error: "Admin access required." },
+        { error: "Dashboard access required." },
         { status: 403, headers: { "cache-control": "no-store" } },
       );
     }
+    // Admin sees every tracked profile; an owner sees only their own.
+    const reportSlugs = access.role === "admin"
+      ? trackedProfiles.map(({ slug }) => slug as string)
+      : [access.slug];
 
     const db = createSupabaseAdminClient();
     const now = new Date();
     const params = new URL(request.url).searchParams;
     const channelRange = params.get("channelRange") ?? "all";
-    if (!["daily", "last7", "last14", "monthly", "all"].includes(channelRange)) {
+    if (!["daily", "last7", "last14", "last30", "monthly", "all"].includes(channelRange)) {
       return Response.json({ error: "Invalid channel period." }, { status: 400 });
     }
     const wibDate = new Date(now.getTime() + 7 * 60 * 60 * 1000).toISOString().slice(0, 10);
@@ -403,8 +404,9 @@ export async function GET(request: Request) {
     if (channelRange === "daily") {
       channelStart = new Date(`${selectedDate}T00:00:00+07:00`);
       channelEnd = new Date(channelStart.getTime() + 86_400_000);
-    } else if (channelRange === "last7" || channelRange === "last14") {
-      channelStart = new Date(channelStart.getTime() - (channelRange === "last7" ? 6 : 13) * 86_400_000);
+    } else if (channelRange === "last7" || channelRange === "last14" || channelRange === "last30") {
+      const extraDays = { last7: 6, last14: 13, last30: 29 }[channelRange];
+      channelStart = new Date(channelStart.getTime() - extraDays * 86_400_000);
     } else if (channelRange === "monthly") {
       channelStart = new Date(`${selectedMonth}-01T00:00:00+07:00`);
       const nextMonth = new Date(`${selectedMonth}-01T00:00:00Z`);
@@ -417,13 +419,18 @@ export async function GET(request: Request) {
         channelDates.push(new Date(date + 7 * 60 * 60 * 1000).toISOString().slice(0, 10));
       }
     }
-    const today = startOfDay(now);
-    const sevenDaysAgo = new Date(today);
-    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6);
+    // Days follow Jakarta time (WIB), like the click reports in the database.
+    const today = new Date(`${wibDate}T00:00:00+07:00`);
+    // Length of the daily views series: 7 by default, up to 90 days.
+    const requestedDays = Number(params.get("days") ?? 7);
+    const dayCount = Number.isInteger(requestedDays) ? Math.min(90, Math.max(1, requestedDays)) : 7;
+    const sevenDaysAgo = new Date(today.getTime() - (dayCount - 1) * 86_400_000);
+    const wibDay = (value: string | Date) =>
+      new Date(new Date(value).getTime() + 7 * 60 * 60 * 1000).toISOString().slice(0, 10);
 
     const profiles = Object.fromEntries(
       await Promise.all(
-        trackedProfiles.map(async ({ slug: publicId }) => {
+        reportSlugs.map(async (publicId) => {
           const [
             totalResult,
             todayResult,
@@ -478,16 +485,12 @@ export async function GET(request: Request) {
           if (linkReportResult.error) throw linkReportResult.error;
           if (channelAnalyticsResult.error) throw channelAnalyticsResult.error;
 
-          const daily = Array.from({ length: 7 }, (_, index) => {
-            const date = new Date(sevenDaysAgo);
-            date.setDate(date.getDate() + index);
-            const dateKey = date.toISOString().slice(0, 10);
+          const daily = Array.from({ length: dayCount }, (_, index) => {
+            const dateKey = wibDay(new Date(sevenDaysAgo.getTime() + index * 86_400_000));
             return {
               date: dateKey,
-              label: date.toLocaleDateString("id-ID", { weekday: "short" }),
-              views: (recentResult.data ?? []).filter(
-                (entry) => new Date(entry.viewed_at).toISOString().slice(0, 10) === dateKey,
-              ).length,
+              label: new Date(`${dateKey}T00:00:00Z`).toLocaleDateString("id-ID", { weekday: "short", timeZone: "UTC" }),
+              views: (recentResult.data ?? []).filter((entry) => wibDay(entry.viewed_at) === dateKey).length,
             };
           });
           const clickPerformance: Record<

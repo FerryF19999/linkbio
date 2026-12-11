@@ -25,18 +25,20 @@ const current = {
   links: [{ id: 304, title: "GoFood", url: "https://gofood.link/a/x", icon: "external", image: "/bosslekker/gofood.webp", color: "#1d1b0a", enabled: true }],
 };
 
-test("owner edit changes name, bio and links but keeps theme and logos", () => {
+test("owner edit changes name, bio, links and an allowed theme, keeping logos", () => {
   const result = applyOwnerEdit(current, {
     name: "  Boss   Lekker ",
     bio: "Baru",
     theme: "midnight",
+    profileImage: "/evil.png",
     links: [
       { id: 304, title: "GoFood Unesa", url: "https://gofood.link/a/x", enabled: false },
       { title: "WhatsApp", url: "wa.me/62812" },
     ],
   });
   assert.ok("data" in result);
-  assert.equal(result.data.theme, "lekker");
+  assert.equal(result.data.theme, "midnight");
+  assert.equal(result.data.profileImage, "/bosslekker/avatar.webp");
   assert.equal(result.data.name, "Boss Lekker");
   const [gofood, whatsapp] = result.data.links;
   assert.equal(gofood.image, "/bosslekker/gofood.webp");
@@ -49,4 +51,7 @@ test("owner edit rejects unsafe or empty links", () => {
   assert.ok("error" in applyOwnerEdit(current, { name: "x", links: [{ title: "Bad", url: "javascript:alert(1)" }] }));
   assert.ok("error" in applyOwnerEdit(current, { name: "x", links: [{ title: "", url: "https://a.b" }] }));
   assert.ok("error" in applyOwnerEdit(current, { name: "", links: [] }));
+  assert.ok("error" in applyOwnerEdit(current, { name: "x", links: [], theme: "javascript" }));
+  const kept = applyOwnerEdit(current, { name: "x", links: [] });
+  assert.ok("data" in kept && kept.data.theme === "lekker");
 });

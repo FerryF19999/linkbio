@@ -1,182 +1,385 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState } from "react";
-import { FiArrowDown, FiArrowUp, FiCheck, FiExternalLink, FiLogOut, FiPlus, FiTrash2 } from "react-icons/fi";
+import { useActionState, useMemo, useRef, useState, type ComponentType } from "react";
+import {
+  FiArrowDown, FiArrowUp, FiArrowUpRight, FiBarChart2, FiCheck, FiCopy, FiDownload, FiEye, FiGlobe, FiGrid, FiLink, FiLock, FiLogOut, FiPlus, FiSliders, FiTrash2, FiX,
+} from "react-icons/fi";
 import BrandLockup from "../BrandLockup";
+import QRCode from "react-qr-code";
+import PublicProfileClient, { themeStyles, type PublicLink, type PublicProfile } from "../[slug]/PublicProfileClient";
+import { iconForUrl, OWNER_THEMES } from "@/lib/owner-profile";
 import { changePassword, type PasswordState } from "./actions";
+import OwnerAnalytics from "./OwnerAnalytics";
+import editor from "./Editor.module.css";
 import styles from "./OwnerDashboard.module.css";
 
 export type OwnerLinkDraft = { id: number; title: string; url: string; enabled: boolean };
 
-type SaveState = { status: "idle" | "saving" | "saved" | "error"; message: string };
+type Section = "links" | "design" | "analytics" | "qr" | "account";
+type SaveState = "idle" | "dirty" | "saving" | "saved" | "error";
+
+const sections: Array<{ id: Section; label: string; description: string; Icon: ComponentType<{ "aria-hidden"?: boolean }> }> = [
+  { id: "links", label: "Tautan", description: "Atur profil dan tujuan setiap tautanmu.", Icon: FiLink },
+  { id: "design", label: "Tampilan", description: "Pilih tampilan yang sesuai dengan brand kamu.", Icon: FiSliders },
+  { id: "analytics", label: "Analytics", description: "Pengunjung dan klik halamanmu.", Icon: FiBarChart2 },
+  { id: "qr", label: "Kode QR", description: "Bawa halamanmu ke meja, kemasan, atau kartu nama.", Icon: FiGrid },
+  { id: "account", label: "Akun", description: "Ganti kata sandi akunmu.", Icon: FiLock },
+];
+
+// Background patterns of the theme cards, as in the admin dashboard.
+const themePatterns: Record<string, string> = { grid: "grid", cream: "outline", earth: "waves", berry: "outline", violet: "blobs", paper: "outline" };
 
 export default function OwnerDashboard({
   slug,
   email,
-  initialName,
-  initialBio,
-  initialLinks,
+  profile,
 }: {
   slug: string;
   email: string;
-  initialName: string;
-  initialBio: string;
-  initialLinks: OwnerLinkDraft[];
+  profile: PublicProfile;
 }) {
-  const [name, setName] = useState(initialName);
-  const [bio, setBio] = useState(initialBio);
-  const [links, setLinks] = useState(initialLinks);
-  const [save, setSave] = useState<SaveState>({ status: "idle", message: "" });
+  const [section, setSection] = useState<Section>("links");
+  const [name, setName] = useState(profile.name ?? slug);
+  const [bio, setBio] = useState(profile.bio ?? "");
+  const [theme, setTheme] = useState(profile.theme);
+  const [stored, setStored] = useState<PublicLink[]>(profile.links ?? []);
+  const [links, setLinks] = useState<OwnerLinkDraft[]>(
+    (profile.links ?? []).map(({ id, title, url, enabled }) => ({ id, title, url, enabled: enabled !== false })),
+  );
+  const [saveState, setSaveState] = useState<SaveState>("idle");
+  const [saveError, setSaveError] = useState("");
+  const [mobilePreview, setMobilePreview] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const previewTrigger = useRef<HTMLButtonElement>(null);
   const [passwordState, passwordAction, passwordPending] = useActionState<PasswordState, FormData>(
     changePassword,
     { status: "idle", message: "" },
   );
 
-  const changed = () => setSave((state) => (state.status === "saving" ? state : { status: "idle", message: "" }));
+  const publicUrl = `https://linkbio.nemu-ai.com/${slug}`;
+  const current = sections.find((item) => item.id === section)!;
+
+  // Live preview of unsaved edits, keeping each link's original icon and logo.
+  const previewProfile = useMemo<PublicProfile>(() => {
+    const byId = new Map(stored.map((link) => [link.id, link]));
+    return {
+      ...profile,
+      theme,
+      name,
+      bio,
+      links: links.map((draft) => {
+        const before = byId.get(draft.id);
+        const sameUrl = before?.url === draft.url;
+        return {
+          id: draft.id,
+          title: draft.title,
+          url: draft.url,
+          enabled: draft.enabled,
+          color: before?.color ?? "#1d1b0a",
+          icon: sameUrl && before ? before.icon : iconForUrl(draft.url),
+          ...(sameUrl && before?.image ? { image: before.image } : {}),
+        };
+      }),
+    };
+  }, [profile, stored, theme, name, bio, links]);
+
+  const markDirty = () => {
+    setSaveState((state) => (state === "saving" ? state : "dirty"));
+    setSaveError("");
+  };
   const updateLink = (id: number, patch: Partial<OwnerLinkDraft>) => {
     setLinks((list) => list.map((link) => (link.id === id ? { ...link, ...patch } : link)));
-    changed();
+    markDirty();
   };
   const move = (index: number, step: -1 | 1) => {
     setLinks((list) => {
-      const next = [...list];
       const target = index + step;
-      if (target < 0 || target >= next.length) return list;
+      if (target < 0 || target >= list.length) return list;
+      const next = [...list];
       [next[index], next[target]] = [next[target], next[index]];
       return next;
     });
-    changed();
+    markDirty();
   };
   const remove = (link: OwnerLinkDraft) => {
     if (!window.confirm(`Hapus tautan "${link.title || "tanpa judul"}"?`)) return;
     setLinks((list) => list.filter((item) => item.id !== link.id));
-    changed();
+    markDirty();
   };
   const add = () => {
     const id = Date.now();
     setLinks((list) => [...list, { id, title: "", url: "", enabled: true }]);
-    changed();
+    markDirty();
     window.setTimeout(() => document.getElementById(`title-${id}`)?.focus(), 0);
   };
 
-  async function saveProfile() {
-    setSave({ status: "saving", message: "Menyimpan…" });
+  async function save() {
+    setSaveState("saving");
+    setSaveError("");
     try {
       const response = await fetch("/api/profile", {
         method: "POST",
         headers: { "content-type": "application/json" },
         credentials: "same-origin",
-        body: JSON.stringify({ publicId: slug, edit: { name, bio, links } }),
+        body: JSON.stringify({ publicId: slug, edit: { name, bio, links, theme } }),
       });
       if (response.status === 401) {
         window.location.replace("/login?reason=session-expired");
         return;
       }
-      const result = (await response.json()) as { error?: string; profile?: { links?: OwnerLinkDraft[] } };
+      const result = (await response.json()) as { error?: string; profile?: { links?: PublicLink[] } };
       if (!response.ok) {
-        setSave({ status: "error", message: result.error ?? "Belum tersimpan. Coba lagi sebentar." });
+        setSaveState("error");
+        setSaveError(result.error ?? "Belum tersimpan. Coba lagi sebentar.");
         return;
       }
       if (result.profile?.links) {
+        setStored(result.profile.links);
         setLinks(result.profile.links.map(({ id, title, url, enabled }) => ({ id, title, url, enabled })));
       }
-      setSave({ status: "saved", message: "Tersimpan. Halaman publik sudah diperbarui." });
+      setSaveState("saved");
     } catch {
-      setSave({ status: "error", message: "Koneksi terputus. Perubahan belum tersimpan." });
+      setSaveState("error");
+      setSaveError("Koneksi terputus. Perubahan belum tersimpan.");
     }
   }
 
+  function downloadQr() {
+    const svg = document.getElementById("owner-profile-qr");
+    if (!svg) return;
+    const size = 1024;
+    const margin = 64;
+    const image = new Image();
+    const source = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)], { type: "image/svg+xml" }));
+    image.onload = () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = size;
+      canvas.height = size;
+      const context = canvas.getContext("2d");
+      if (!context) return;
+      context.fillStyle = "#ffffff";
+      context.fillRect(0, 0, size, size);
+      context.imageSmoothingEnabled = false;
+      context.drawImage(image, margin, margin, size - margin * 2, size - margin * 2);
+      URL.revokeObjectURL(source);
+      const anchor = document.createElement("a");
+      anchor.href = canvas.toDataURL("image/png");
+      anchor.download = `${slug}-qr.png`;
+      anchor.click();
+    };
+    image.src = source;
+  }
+
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(publicUrl);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2500);
+    } catch {
+      window.prompt("Salin alamat halamanmu:", publicUrl);
+    }
+  }
+
+  const statusText = {
+    idle: "Tersimpan",
+    dirty: "Belum disimpan",
+    saving: "Menyimpan…",
+    saved: "Tersimpan",
+    error: "Gagal menyimpan",
+  }[saveState];
+
   return (
-    <main className={styles.page}>
-      <header className={styles.top}>
-        <BrandLockup size="compact" />
-        <div className={styles.topActions}>
-          <a className={styles.ghost} href={`/${slug}`} target="_blank" rel="noreferrer">
-            <FiExternalLink aria-hidden="true" /> Lihat halaman
-          </a>
-          <Link className={styles.ghost} href="/auth/signout" prefetch={false}>
-            <FiLogOut aria-hidden="true" /> Keluar
-          </Link>
-        </div>
-      </header>
-
-      <div className={styles.body}>
-        <section className={styles.card} aria-labelledby="profile-heading">
-          <h1 id="profile-heading">Profil</h1>
-          <p className={styles.hint}>linkbio.nemu-ai.com/{slug}</p>
-          <label className={styles.field}>
-            <span>Nama profil</span>
-            <input value={name} maxLength={60} onChange={(event) => { setName(event.target.value); changed(); }} />
-          </label>
-          <label className={styles.field}>
-            <span>Bio</span>
-            <textarea value={bio} maxLength={300} rows={4} onChange={(event) => { setBio(event.target.value); changed(); }} />
-          </label>
-        </section>
-
-        <section className={styles.card} aria-labelledby="links-heading">
-          <div className={styles.cardHead}>
-            <h2 id="links-heading">Tautan</h2>
-            <button type="button" className={styles.add} onClick={add}><FiPlus aria-hidden="true" /> Tambah</button>
-          </div>
-          <p className={styles.hint}>Urutan di sini sama dengan urutan di halaman. Matikan tautan untuk menyembunyikannya tanpa menghapus.</p>
-          <ol className={styles.links}>
-            {links.map((link, index) => (
-              <li key={link.id} className={styles.link} data-off={!link.enabled || undefined}>
-                <div className={styles.linkFields}>
-                  <input id={`title-${link.id}`} aria-label="Judul tautan" placeholder="Judul, misalnya Pesan via Website"
-                    value={link.title} maxLength={80} onChange={(event) => updateLink(link.id, { title: event.target.value })} />
-                  <input aria-label="Alamat tautan" placeholder="https://…" inputMode="url"
-                    value={link.url} onChange={(event) => updateLink(link.id, { url: event.target.value })} />
-                </div>
-                <div className={styles.linkTools}>
-                  <label className={styles.toggle}>
-                    <input type="checkbox" checked={link.enabled} onChange={(event) => updateLink(link.id, { enabled: event.target.checked })} />
-                    <span>{link.enabled ? "Tampil" : "Disembunyikan"}</span>
-                  </label>
-                  <div className={styles.iconButtons}>
-                    <button type="button" onClick={() => move(index, -1)} disabled={index === 0} aria-label={`Naikkan ${link.title}`}><FiArrowUp aria-hidden="true" /></button>
-                    <button type="button" onClick={() => move(index, 1)} disabled={index === links.length - 1} aria-label={`Turunkan ${link.title}`}><FiArrowDown aria-hidden="true" /></button>
-                    <button type="button" onClick={() => remove(link)} aria-label={`Hapus ${link.title}`}><FiTrash2 aria-hidden="true" /></button>
-                  </div>
-                </div>
-              </li>
+    <main className={`dashboard ${editor.workspace} ${styles.owner}`} data-section="Links">
+      <aside className="sidebar" inert={mobilePreview}>
+        <Link href={`/${slug}`} className={editor.brand} target="_blank">
+          <BrandLockup size="compact" />
+        </Link>
+        <nav aria-label="Dashboard">
+          <div>
+            <p>HALAMAN SAYA</p>
+            {sections.map(({ id, label, Icon }) => (
+              <button key={id} className={section === id ? "active" : ""} aria-current={section === id ? "page" : undefined} onClick={() => setSection(id)}>
+                <Icon aria-hidden={true} />{label}
+              </button>
             ))}
-          </ol>
-        </section>
+          </div>
+        </nav>
+        <footer className={editor.sidebarFooter}>
+          <Link href="/auth/signout" prefetch={false}><FiLogOut aria-hidden="true" />Keluar</Link>
+        </footer>
+      </aside>
 
-        <div className={styles.saveBar}>
-          <span role="status" data-status={save.status}>{save.status === "saved" && <FiCheck aria-hidden="true" />}{save.message}</span>
-          <button type="button" onClick={saveProfile} disabled={save.status === "saving"}>
-            {save.status === "saving" ? "Menyimpan…" : "Simpan perubahan"}
+      <nav className={`mobile-bottom-nav ${styles.bottomNav}`} aria-label="Menu" inert={mobilePreview}>
+        {sections.map(({ id, label, Icon }) => (
+          <button key={id} className={section === id ? "active" : ""} aria-current={section === id ? "page" : undefined} onClick={() => setSection(id)}>
+            <Icon aria-hidden={true} /><b>{label}</b>
           </button>
-        </div>
+        ))}
+      </nav>
 
-        <section className={styles.card} aria-labelledby="password-heading">
-          <h2 id="password-heading">Ganti kata sandi</h2>
-          <p className={styles.hint}>Akun: {email}</p>
-          <form action={passwordAction} className={styles.passwordForm}>
-            <input type="email" name="username" value={email} autoComplete="username" readOnly hidden />
-            <label className={styles.field}>
-              <span>Kata sandi saat ini</span>
-              <input type="password" name="currentPassword" autoComplete="current-password" required />
-            </label>
-            <label className={styles.field}>
-              <span>Kata sandi baru</span>
-              <input type="password" name="newPassword" autoComplete="new-password" minLength={8} required />
-            </label>
-            <label className={styles.field}>
-              <span>Ulangi kata sandi baru</span>
-              <input type="password" name="confirmPassword" autoComplete="new-password" minLength={8} required />
-            </label>
-            {passwordState.message && (
-              <p className={styles.notice} role="status" data-status={passwordState.status}>{passwordState.message}</p>
+      <section className="editor" inert={mobilePreview}>
+        <header className="editor-header">
+          <div className={editor.headerTitle}><h1>{current.label}</h1><p>{current.description}</p></div>
+          <div className="header-actions">
+            {(section === "links" || section === "design") && (
+              <>
+                <span className={editor.saveStatus} data-state={saveState === "idle" ? "saved" : saveState} role="status" title={saveError || undefined}>
+                  {saveState === "saved" || saveState === "idle" ? <FiCheck aria-hidden="true" /> : <i aria-hidden="true" />}<span>{statusText}</span>
+                </span>
+                <button type="button" className={styles.saveButton} onClick={save} disabled={saveState !== "dirty" && saveState !== "error"}>
+                  {saveState === "saving" ? "Menyimpan…" : "Simpan"}
+                </button>
+              </>
             )}
-            <button type="submit" disabled={passwordPending}>{passwordPending ? "Mengganti…" : "Ganti kata sandi"}</button>
-          </form>
-        </section>
-      </div>
+            <button className={editor.previewTrigger} ref={previewTrigger} aria-expanded={mobilePreview} aria-controls="page-preview" onClick={() => setMobilePreview(true)}>
+              <FiEye aria-hidden="true" /><b>Pratinjau</b>
+            </button>
+            <button onClick={copyLink}>{copied ? <FiCheck aria-hidden="true" /> : <FiCopy aria-hidden="true" />}<b>{copied ? "Tersalin" : "Salin link"}</b></button>
+          </div>
+        </header>
+        {(section === "links" || section === "design") && saveState === "error" && <p className={styles.errorBar} role="alert">{saveError}</p>}
+
+        {section === "links" && (
+          <div className={styles.sectionBody}>
+            <a className={styles.address} href={`/${slug}`} target="_blank" rel="noreferrer">
+              <FiGlobe aria-hidden="true" />{publicUrl.replace("https://", "")}<FiArrowUpRight aria-hidden="true" />
+            </a>
+
+            <section className={styles.simpleCard} aria-label="Profil">
+              <div className={styles.profileRow}>
+                <span className={styles.avatar} style={profile.profileImage ? { backgroundImage: `url(${profile.profileImage})` } : undefined} aria-hidden="true">
+                  {profile.profileImage ? "" : (name || "N").slice(0, 2).toUpperCase()}
+                </span>
+                <div className={styles.profileFields}>
+                  <label><span>Nama</span><input value={name} maxLength={60} onChange={(event) => { setName(event.target.value); markDirty(); }} /></label>
+                  <label><span>Bio</span><textarea value={bio} maxLength={300} rows={2} onChange={(event) => { setBio(event.target.value); markDirty(); }} /></label>
+                </div>
+              </div>
+            </section>
+
+            <div className={styles.listHead}>
+              <div>
+                <h2>Tautan</h2>
+                <p>{links.length} tautan, {links.filter((link) => link.enabled).length} tampil. Klik teks untuk mengubah.</p>
+              </div>
+              <button type="button" className={styles.addButton} onClick={add}><FiPlus aria-hidden="true" />Tambah</button>
+            </div>
+
+            {links.length === 0 ? (
+              <p className={styles.hint}>Belum ada tautan. Klik Tambah untuk membuat yang pertama.</p>
+            ) : (
+              <ol className={styles.simpleList}>
+                {links.map((link, index) => (
+                  <li key={link.id} className={styles.item} data-off={!link.enabled || undefined}>
+                    <span className={styles.itemNumber} aria-hidden="true">{index + 1}</span>
+                    <div className={styles.itemText}>
+                      <input id={`title-${link.id}`} className={styles.titleInput} aria-label="Judul tautan" value={link.title} maxLength={80}
+                        placeholder="Judul tautan" onChange={(event) => updateLink(link.id, { title: event.target.value })} />
+                      <input className={styles.urlInput} aria-label={`Alamat ${link.title}`} inputMode="url" value={link.url}
+                        placeholder="https://…" onChange={(event) => updateLink(link.id, { url: event.target.value })} />
+                    </div>
+                    <label className={styles.switch} title={link.enabled ? "Tampil di halaman" : "Disembunyikan"}>
+                      <input type="checkbox" role="switch" checked={link.enabled} aria-label={`Tampilkan ${link.title}`}
+                        onChange={(event) => updateLink(link.id, { enabled: event.target.checked })} />
+                      <span aria-hidden="true" />
+                    </label>
+                    <div className={styles.itemTools}>
+                      <button type="button" onClick={() => move(index, -1)} disabled={index === 0} aria-label={`Naikkan ${link.title}`} title="Naikkan"><FiArrowUp /></button>
+                      <button type="button" onClick={() => move(index, 1)} disabled={index === links.length - 1} aria-label={`Turunkan ${link.title}`} title="Turunkan"><FiArrowDown /></button>
+                      <button type="button" className={styles.danger} onClick={() => remove(link)} aria-label={`Hapus ${link.title}`} title="Hapus"><FiTrash2 /></button>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </div>
+        )}
+
+        {section === "design" && (
+          <div className={styles.sectionBody}>
+            <div className={styles.listHead}>
+              <div><h2>Pilih tampilanmu</h2><p>Klik salah satu, lihat hasilnya di pratinjau, lalu tekan Simpan.</p></div>
+              <span className={styles.countChip}>{OWNER_THEMES.length} tema</span>
+            </div>
+            <div className="dashboard-theme-grid">
+              {OWNER_THEMES.map((option) => {
+                const look = themeStyles[option.id];
+                const selected = theme === option.id;
+                const pattern = themePatterns[option.id] ?? "none";
+                return (
+                  <button key={option.id} type="button" className={`theme-card compact ${selected ? "selected" : ""}`} aria-pressed={selected}
+                    aria-label={`Pilih tema ${option.name}`} onClick={() => { setTheme(option.id); markDirty(); }}>
+                    <div className={`mini-profile pattern-${pattern}`} style={{ background: look.bg, color: look.text }}>
+                      <div className="mini-avatar" />
+                      <strong>{option.name}</strong>
+                      <span>{name || slug}</span>
+                      <div className="mini-socials">•　•　•</div>
+                      {[1, 2, 3].map((n) => (
+                        <i key={n} style={{ background: look.button, color: look.buttonText, borderColor: pattern === "outline" ? look.text : "transparent" }} />
+                      ))}
+                    </div>
+                    {selected && <b className="selected-check">✓</b>}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {section === "qr" && (
+          <div className={styles.sectionBody}>
+            <div className={styles.listHead}>
+              <div><h2>Bagikan halamanmu</h2><p>Cetak kode QR ini untuk meja, kemasan, struk, atau kartu nama.</p></div>
+            </div>
+            <section className={styles.qrCard} aria-label="Kode QR halaman">
+              <div className={styles.qrBox}><QRCode id="owner-profile-qr" value={publicUrl} size={200} bgColor="#ffffff" fgColor="#111111" title={`Kode QR ${publicUrl}`} /></div>
+              <div className={styles.qrDetails}>
+                <span>ALAMAT HALAMANMU</span>
+                <strong>{publicUrl.replace("https://", "")}</strong>
+                <div className={styles.qrActions}>
+                  <button type="button" className={styles.qrSecondary} onClick={copyLink}>{copied ? <FiCheck aria-hidden="true" /> : <FiCopy aria-hidden="true" />}{copied ? "Tersalin" : "Salin link"}</button>
+                  <button type="button" className={styles.qrPrimary} onClick={downloadQr}><FiDownload aria-hidden="true" />Unduh QR (PNG)</button>
+                </div>
+                <p>Gambar 1024 × 1024 piksel, cukup tajam untuk dicetak sampai ukuran A5.</p>
+              </div>
+            </section>
+          </div>
+        )}
+
+        {section === "analytics" && <div className={styles.sectionBody}><OwnerAnalytics slug={slug} /></div>}
+
+        {section === "account" && (
+          <div className={styles.sectionBody}>
+            <section className={styles.card} aria-labelledby="password-heading">
+              <h2 id="password-heading">Ganti kata sandi</h2>
+              <p className={styles.hint}>Akun: {email}</p>
+              <form action={passwordAction} className={styles.passwordForm}>
+                <input type="email" name="username" value={email} autoComplete="username" readOnly hidden />
+                <label className={styles.field}><span>Kata sandi saat ini</span><input type="password" name="currentPassword" autoComplete="current-password" required /></label>
+                <label className={styles.field}><span>Kata sandi baru</span><input type="password" name="newPassword" autoComplete="new-password" minLength={8} required /></label>
+                <label className={styles.field}><span>Ulangi kata sandi baru</span><input type="password" name="confirmPassword" autoComplete="new-password" minLength={8} required /></label>
+                {passwordState.message && <p className={styles.notice} role="status" data-status={passwordState.status}>{passwordState.message}</p>}
+                <button type="submit" disabled={passwordPending}>{passwordPending ? "Mengganti…" : "Ganti kata sandi"}</button>
+              </form>
+            </section>
+            <Link href="/auth/signout" prefetch={false} className={styles.signoutLink}><FiLogOut aria-hidden="true" />Keluar dari akun</Link>
+          </div>
+        )}
+      </section>
+
+      <aside aria-label="Pratinjau halaman" role={mobilePreview ? "dialog" : undefined} aria-modal={mobilePreview || undefined} id="page-preview" className={`preview-pane ${mobilePreview ? "open" : ""}`}>
+        <div className="preview-pane-top">
+          <strong>Pratinjau halaman</strong>
+          <a href={`/${slug}`} target="_blank" rel="noreferrer" aria-label="Buka halaman publik" title="Buka halaman publik"><FiArrowUpRight /></a>
+          <button className="close-preview" onClick={() => { setMobilePreview(false); requestAnimationFrame(() => previewTrigger.current?.focus()); }} aria-label="Tutup pratinjau"><FiX /></button>
+        </div>
+        <div className="phone-shell">
+          <div className={styles.phoneScreen}>
+            <PublicProfileClient initialProfile={previewProfile} slug={slug} preview />
+          </div>
+        </div>
+      </aside>
     </main>
   );
 }
