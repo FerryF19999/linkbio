@@ -279,10 +279,10 @@ export default function OwnerDashboard({
                 </button>
               </>
             )}
-            <button className={editor.previewTrigger} ref={previewTrigger} aria-expanded={mobilePreview} aria-controls="page-preview" onClick={() => setMobilePreview(true)}>
+            <button className={editor.previewTrigger} ref={previewTrigger} aria-label="Pratinjau halaman" aria-expanded={mobilePreview} aria-controls="page-preview" onClick={() => setMobilePreview(true)}>
               <FiEye aria-hidden="true" /><b>Pratinjau</b>
             </button>
-            <button onClick={copyLink}>{copied ? <FiCheck aria-hidden="true" /> : <FiCopy aria-hidden="true" />}<b>{copied ? "Tersalin" : "Salin link"}</b></button>
+            <button onClick={copyLink} aria-label={copied ? "Link tersalin" : "Salin link halaman"}>{copied ? <FiCheck aria-hidden="true" /> : <FiCopy aria-hidden="true" />}<b>{copied ? "Tersalin" : "Salin link"}</b></button>
           </div>
         </header>
         {(section === "links" || section === "design") && saveState === "error" && <p className={styles.errorBar} role="alert">{saveError}</p>}

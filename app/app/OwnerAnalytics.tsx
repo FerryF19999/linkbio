@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState, type ComponentType } from "react";
-import { FiExternalLink, FiEye, FiMousePointer, FiPercent, FiRefreshCw, FiUsers } from "react-icons/fi";
+import { FiExternalLink, FiEye, FiMousePointer, FiRefreshCw, FiTrendingUp, FiUsers } from "react-icons/fi";
 import { SiFacebook, SiInstagram, SiThreads, SiTiktok, SiX, SiYoutube } from "react-icons/si";
 import styles from "./OwnerDashboard.module.css";
 
@@ -38,6 +38,9 @@ const periods: Record<Period, { label: string; range: string; days: number; char
   "30": { label: "30 hari", range: "last30", days: 30, chartTitle: "Pengunjung per hari", scope: "30 hari terakhir" },
   all: { label: "Semua", range: "all", days: 30, chartTitle: "Pengunjung per hari, 30 hari terakhir", scope: "sejak awal" },
 };
+
+// Explicit order: object keys like "7" and "30" would otherwise sort first.
+const periodOrder: Period[] = ["today", "7", "30", "all"];
 
 const number = (value: number) => value.toLocaleString("id-ID");
 
@@ -101,12 +104,13 @@ export default function OwnerAnalytics({ slug }: { slug: string }) {
   const periodClicks = !stats ? 0
     : period === "all" ? stats.clicks.total
     : report.reduce((sum, link) => sum + link.clicks, 0);
-  const clickRate = periodViews > 0 ? Math.round((periodClicks / periodViews) * 100) : null;
+  // Clicks per visitor; one visitor can open several links, so not a percentage.
+  const clicksPerVisitor = periodViews > 0 ? periodClicks / periodViews : null;
 
   const tiles = stats ? [
     { label: "Pengunjung", value: number(periodViews), note: period === "today" ? "sejak 00.00 WIB" : `${number(stats.today)} hari ini`, Icon: FiEye },
     { label: "Klik tautan", value: number(periodClicks), note: period === "today" ? "sejak 00.00 WIB" : `${number(stats.clicks.today)} hari ini`, Icon: FiMousePointer },
-    { label: "Tingkat klik", value: clickRate === null ? "–" : `${clickRate}%`, note: "klik per pengunjung", Icon: FiPercent },
+    { label: "Klik per pengunjung", value: clicksPerVisitor === null ? "–" : clicksPerVisitor.toLocaleString("id-ID", { maximumFractionDigits: 1 }), note: "rata-rata tautan yang dibuka", Icon: FiTrendingUp },
     { label: "Total pengunjung", value: number(stats.total), note: "sejak halaman dibuat", Icon: FiUsers },
   ] : [];
   const showLabel = (index: number) => daily.length <= 10 || index === daily.length - 1 || (daily.length - 1 - index) % 5 === 0;
@@ -115,7 +119,7 @@ export default function OwnerAnalytics({ slug }: { slug: string }) {
     <div className={styles.analytics} aria-busy={state === "loading"}>
       <div className={styles.analyticsBar}>
         <div className={styles.periodTabs} role="radiogroup" aria-label="Periode">
-          {(Object.keys(periods) as Period[]).map((key) => (
+          {periodOrder.map((key) => (
             <button key={key} type="button" role="radio" aria-checked={period === key} data-active={period === key || undefined}
               onClick={() => { setHovered(null); setPeriod(key); }}>
               {periods[key].label}
