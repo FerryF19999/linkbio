@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useMemo, useRef, useState, type ComponentType } from "react";
+import { useActionState, useEffect, useMemo, useRef, useState, type ComponentType, type MouseEvent } from "react";
 import {
   FiArrowDown, FiArrowUp, FiArrowUpRight, FiBarChart2, FiCheck, FiCopy, FiDownload, FiEye, FiGlobe, FiGrid, FiLink, FiLock, FiLogOut, FiPlus, FiSliders, FiTrash2, FiX,
 } from "react-icons/fi";
@@ -49,6 +49,9 @@ export default function OwnerDashboard({
   );
   const [saveState, setSaveState] = useState<SaveState>("idle");
   const [saveError, setSaveError] = useState("");
+  // The last removed link, restorable until the next save (nothing is saved yet).
+  const [removed, setRemoved] = useState<{ link: OwnerLinkDraft; index: number } | null>(null);
+  const [invalidId, setInvalidId] = useState<number | null>(null);
   const [mobilePreview, setMobilePreview] = useState(false);
   const [copied, setCopied] = useState(false);
   const previewTrigger = useRef<HTMLButtonElement>(null);
@@ -90,6 +93,7 @@ export default function OwnerDashboard({
   };
   const updateLink = (id: number, patch: Partial<OwnerLinkDraft>) => {
     setLinks((list) => list.map((link) => (link.id === id ? { ...link, ...patch } : link)));
+    if (id === invalidId) setInvalidId(null);
     markDirty();
   };
   const move = (index: number, step: -1 | 1) => {
@@ -102,10 +106,37 @@ export default function OwnerDashboard({
     });
     markDirty();
   };
-  const remove = (link: OwnerLinkDraft) => {
-    if (!window.confirm(`Hapus tautan "${link.title || "tanpa judul"}"?`)) return;
+  // Removing is reversible until Save, so act immediately and offer undo.
+  const remove = (link: OwnerLinkDraft, index: number) => {
     setLinks((list) => list.filter((item) => item.id !== link.id));
+    setRemoved({ link, index });
+    if (link.id === invalidId) setInvalidId(null);
     markDirty();
+  };
+  const undoRemove = () => {
+    if (!removed) return;
+    setLinks((list) => {
+      const next = [...list];
+      next.splice(Math.min(removed.index, next.length), 0, removed.link);
+      return next;
+    });
+    setRemoved(null);
+    markDirty();
+  };
+
+  const hasUnsaved = saveState === "dirty" || saveState === "error";
+  // Warn before closing or reloading the tab with unsaved changes.
+  useEffect(() => {
+    if (!hasUnsaved) return;
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [hasUnsaved]);
+  const confirmLeave = (event: MouseEvent) => {
+    if (hasUnsaved && !window.confirm("Perubahan yang belum disimpan akan hilang. Tetap keluar?")) event.preventDefault();
   };
   const add = () => {
     const id = Date.now();
@@ -115,6 +146,21 @@ export default function OwnerDashboard({
   };
 
   async function save() {
+    // Point at the first incomplete link instead of only describing it.
+    const incomplete = links.findIndex((link) => !link.title.trim() || !link.url.trim());
+    if (incomplete >= 0) {
+      const link = links[incomplete];
+      setSection("links");
+      setInvalidId(link.id);
+      setSaveState("error");
+      setSaveError(`Tautan nomor ${incomplete + 1} belum lengkap. Isi ${!link.title.trim() ? "judul" : "alamat"}nya, lalu simpan lagi.`);
+      window.setTimeout(() => {
+        const field = document.getElementById(!link.title.trim() ? `title-${link.id}` : `url-${link.id}`);
+        field?.scrollIntoView({ block: "center" });
+        field?.focus();
+      }, 0);
+      return;
+    }
     setSaveState("saving");
     setSaveError("");
     try {
@@ -139,6 +185,7 @@ export default function OwnerDashboard({
         setLinks(result.profile.links.map(({ id, title, url, enabled }) => ({ id, title, url, enabled })));
       }
       setSaveState("saved");
+      setRemoved(null);
     } catch {
       setSaveState("error");
       setSaveError("Koneksi terputus. Perubahan belum tersimpan.");
@@ -206,7 +253,7 @@ export default function OwnerDashboard({
           </div>
         </nav>
         <footer className={editor.sidebarFooter}>
-          <Link href="/auth/signout" prefetch={false}><FiLogOut aria-hidden="true" />Keluar</Link>
+          <Link href="/auth/signout" prefetch={false} onClick={confirmLeave}><FiLogOut aria-hidden="true" />Keluar</Link>
         </footer>
       </aside>
 
@@ -227,8 +274,8 @@ export default function OwnerDashboard({
                 <span className={editor.saveStatus} data-state={saveState === "idle" ? "saved" : saveState} role="status" title={saveError || undefined}>
                   {saveState === "saved" || saveState === "idle" ? <FiCheck aria-hidden="true" /> : <i aria-hidden="true" />}<span>{statusText}</span>
                 </span>
-                <button type="button" className={styles.saveButton} onClick={save} disabled={saveState !== "dirty" && saveState !== "error"}>
-                  {saveState === "saving" ? "Menyimpan…" : "Simpan"}
+                <button type="button" className={styles.saveButton} onClick={save} disabled={saveState !== "dirty" && saveState !== "error"} aria-busy={saveState === "saving"}>
+                  Simpan
                 </button>
               </>
             )}
@@ -271,12 +318,12 @@ export default function OwnerDashboard({
             ) : (
               <ol className={styles.simpleList}>
                 {links.map((link, index) => (
-                  <li key={link.id} className={styles.item} data-off={!link.enabled || undefined}>
+                  <li key={link.id} className={styles.item} data-off={!link.enabled || undefined} data-invalid={invalidId === link.id || undefined}>
                     <span className={styles.itemNumber} aria-hidden="true">{index + 1}</span>
                     <div className={styles.itemText}>
-                      <input id={`title-${link.id}`} className={styles.titleInput} aria-label="Judul tautan" value={link.title} maxLength={80}
+                      <input id={`title-${link.id}`} className={styles.titleInput} aria-label="Judul tautan" aria-invalid={invalidId === link.id && !link.title.trim() ? true : undefined} value={link.title} maxLength={80}
                         placeholder="Judul tautan" onChange={(event) => updateLink(link.id, { title: event.target.value })} />
-                      <input className={styles.urlInput} aria-label={`Alamat ${link.title}`} inputMode="url" value={link.url}
+                      <input id={`url-${link.id}`} className={styles.urlInput} aria-label={`Alamat ${link.title}`} aria-invalid={invalidId === link.id && !link.url.trim() ? true : undefined} inputMode="url" value={link.url}
                         placeholder="https://…" onChange={(event) => updateLink(link.id, { url: event.target.value })} />
                     </div>
                     <label className={styles.switch} title={link.enabled ? "Tampil di halaman" : "Disembunyikan"}>
@@ -287,11 +334,17 @@ export default function OwnerDashboard({
                     <div className={styles.itemTools}>
                       <button type="button" onClick={() => move(index, -1)} disabled={index === 0} aria-label={`Naikkan ${link.title}`} title="Naikkan"><FiArrowUp /></button>
                       <button type="button" onClick={() => move(index, 1)} disabled={index === links.length - 1} aria-label={`Turunkan ${link.title}`} title="Turunkan"><FiArrowDown /></button>
-                      <button type="button" className={styles.danger} onClick={() => remove(link)} aria-label={`Hapus ${link.title}`} title="Hapus"><FiTrash2 /></button>
+                      <button type="button" className={styles.danger} onClick={() => remove(link, index)} aria-label={`Hapus ${link.title}`} title="Hapus"><FiTrash2 /></button>
                     </div>
                   </li>
                 ))}
               </ol>
+            )}
+            {removed && (
+              <div className={styles.undoBar} role="status">
+                <span>“{removed.link.title || "Tautan tanpa judul"}” dihapus. Belum tersimpan sampai kamu klik Simpan.</span>
+                <button type="button" onClick={undoRemove}>Urungkan</button>
+              </div>
             )}
           </div>
         )}
@@ -363,7 +416,7 @@ export default function OwnerDashboard({
                 <button type="submit" disabled={passwordPending}>{passwordPending ? "Mengganti…" : "Ganti kata sandi"}</button>
               </form>
             </section>
-            <Link href="/auth/signout" prefetch={false} className={styles.signoutLink}><FiLogOut aria-hidden="true" />Keluar dari akun</Link>
+            <Link href="/auth/signout" prefetch={false} className={styles.signoutLink} onClick={confirmLeave}><FiLogOut aria-hidden="true" />Keluar dari akun</Link>
           </div>
         )}
       </section>

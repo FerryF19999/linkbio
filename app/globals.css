@@ -422,11 +422,15 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 .login-card-admin .login-copy h1 { font-size: 52px; }
 .login-denied { border: 1px solid #efb0a7; background: #fff3f1; color: #8e2116; border-radius: 13px; padding: 13px 15px; margin: 0 0 18px; }
 .login-denied strong,.login-denied span { display: block; }
-.login-denied strong { font-size: 13px; margin-bottom: 4px; }
-.login-denied span { font-size: 11px; line-height: 1.45; }
+.login-denied strong { font-size: 14px; margin-bottom: 4px; }
+.login-denied span { font-size: 13px; line-height: 1.5; }
 .admin-account-field { margin-bottom: 14px; }
 .admin-account-field label { display: block; color: #74746d; font-size: 10px; font-weight: 750; text-transform: uppercase; letter-spacing: .09em; margin: 0 0 7px 3px; }
-.admin-account-field input { width: 100%; min-height: 56px; border: 1px solid #d9d8d2; border-radius: 14px; background: #f8f8f5; color: #222; padding: 0 16px; font: inherit; font-size: 14px; }
+.admin-account-field input { width: 100%; min-height: 56px; border: 1px solid #d9d8d2; border-radius: 14px; background: #f8f8f5; color: #222; padding: 0 16px; font: inherit; font-size: 16px; }
+.login-forgot { display: inline-block; margin: 9px 0 0 3px; color: #5b3fd6; font-size: 13px; font-weight: 600; text-decoration: none; }
+.login-forgot:hover, .login-text-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.login-text-link { display: inline-block; margin-top: 16px; color: #5b3fd6; font-size: 14px; font-weight: 600; text-decoration: none; }
+.login-help { margin: 0; color: #6c6677; font-size: 13px; line-height: 1.5; }
 .login-notice { background: #f2edff; color: #462a89; border-radius: 13px; padding: 13px 15px; margin-bottom: 18px; }
 .login-notice strong, .login-notice span { display: block; font-size: 14px; line-height: 1.5; }
 .login-notice strong { margin-bottom: 4px; }

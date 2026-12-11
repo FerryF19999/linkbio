@@ -180,12 +180,14 @@
 .saveButton {
   min-height: 40px;
   padding: 0 18px !important;
-  border: 0 !important;
+  border: 1px solid #704bfd !important;
   background: #704bfd !important;
-  color: #fff;
+  color: #fff !important;
   font-weight: 700;
 }
-.saveButton:disabled { background: #e7e1fb !important; color: #8c80b8; cursor: default !important; }
+.saveButton:not(:disabled):hover { background: #5a35f0 !important; border-color: #5a35f0 !important; }
+/* Nothing to save: clearly inactive, still readable */
+.saveButton:disabled { border-color: #e4e1ea !important; background: #f4f3f7 !important; color: #9a94a6 !important; cursor: default !important; }
 .errorBar { margin: 0; padding: 10px clamp(16px, 3vw, 42px); background: #fdecea; color: #b42318; font-size: 13px; }
 
 .address {
@@ -310,3 +312,76 @@
   .qrCard { grid-template-columns: 1fr; justify-items: center; gap: 18px; padding: 20px; text-align: center; }
   .qrActions { justify-content: center; }
 }
+
+/* ---- Phones and small tablets ----
+   The owner dashboard shares the admin layout, whose phone rules leave room
+   for an admin-only top bar and squeeze header buttons into icons. */
+@media (max-width: 820px) {
+  .owner:global(.dashboard) { padding-top: 0; }
+  .owner :global(.editor) { min-height: 100svh; padding-bottom: calc(78px + env(safe-area-inset-bottom)); }
+  .owner :global(.editor-header) {
+    top: 0;
+    min-height: 0;
+    height: auto;
+    padding: max(12px, env(safe-area-inset-top)) 16px 12px;
+    align-items: center;
+    gap: 10px;
+  }
+  .owner :global(.editor-header) h1 { font-size: 21px; }
+  .owner :global(.editor-header) p { display: none; }
+  .owner :global(.header-actions) { align-items: center; gap: 6px; }
+  .owner :global(.header-actions) .saveButton { width: auto; height: 40px; padding: 0 16px !important; }
+  .owner :global(.preview-pane) { inset: 0; padding-top: max(12px, env(safe-area-inset-top)); }
+
+  /* Inputs at 16px so iPhone does not zoom the page on focus */
+  .profileFields input, .profileFields textarea, .titleInput, .urlInput, .field input { font-size: 16px; }
+  .urlInput { color: #6c6677; }
+
+  .sectionBody { gap: 14px; padding: 14px 12px calc(96px + env(safe-area-inset-bottom)); }
+  .address { font-size: 13px; overflow-wrap: anywhere; }
+  .listHead { align-items: center; }
+  .listHead h2 { font-size: 17px; }
+
+  /* Bigger touch targets */
+  .itemTools button { width: 40px; height: 40px; }
+  .switch { width: 46px; height: 28px; }
+  .switch span::after { width: 22px; height: 22px; }
+  .switch input:checked + span::after { transform: translateX(18px); }
+  .addButton { min-height: 44px; }
+
+  .analyticsBar { flex-wrap: wrap; row-gap: 8px; }
+  .periodTabs { order: 2; width: 100%; justify-content: space-between; }
+  .periodTabs button { flex: 1; min-height: 36px; padding: 0 6px; }
+  .panel { padding: 14px; }
+  .chart { height: 170px; padding-left: 26px; }
+  .gridLines { left: 26px; }
+}
+
+@media (max-width: 560px) {
+  .item { padding: 10px 6px 10px 10px; column-gap: 6px; }
+  .tileGrid { gap: 8px; }
+  .tile { min-height: 0; padding: 12px; }
+  .tile dt { font-size: 12px; }
+  .tileIcon { width: 24px; height: 24px; }
+  .tile dd { font-size: 24px; }
+  .rankTop strong { font-size: 13px; }
+  .qrBox svg { width: min(220px, 60vw); }
+  .qrActions { flex-direction: column; align-items: stretch; width: 100%; }
+  .qrPrimary, .qrSecondary { justify-content: center; }
+}
+
+/* Undo after removing a link, and the incomplete row */
+.undoBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 10px 10px 16px;
+  border-radius: 14px;
+  background: #252030;
+  color: #fff;
+  font-size: 13px;
+}
+.undoBar button { flex-shrink: 0; min-height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: #fff; color: #252030; font: inherit; font-weight: 700; cursor: pointer; }
+.item[data-invalid] { background: #fff6f5; box-shadow: inset 3px 0 0 #d92d20; }
+.titleInput[aria-invalid], .urlInput[aria-invalid] { border-color: #d92d20; background: #fff; }

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useState } from "react";
 import { FiArrowRight, FiEye, FiEyeOff } from "react-icons/fi";
 import { resetLoginSession, signIn } from "./actions";
@@ -24,7 +25,7 @@ export default function LoginForm({ sessionExpired, initialError, sessionReset }
     <form action={action} className="admin-login-form" aria-busy={pending}>
       <div className="admin-account-field">
         <label htmlFor="admin-email">Email</label>
-        <input id="admin-email" name="email" type="email" required autoComplete="username" placeholder="nama@email.com" />
+        <input id="admin-email" key={state.email ?? ""} name="email" type="email" required autoComplete="username" placeholder="nama@email.com" defaultValue={state.email} />
       </div>
       <div className="admin-account-field">
         <label htmlFor="admin-password">Kata sandi</label>
@@ -40,14 +41,18 @@ export default function LoginForm({ sessionExpired, initialError, sessionReset }
           </button>
         </div>
         {capsLock && <small id="caps-lock-warning">Caps Lock aktif.</small>}
+        <Link className="login-forgot" href="/login/forgot">Lupa kata sandi?</Link>
       </div>
       <button type="submit" disabled={pending}>
         <b>{pending ? "Sedang masuk…" : "Masuk ke dashboard"}</b><FiArrowRight aria-hidden="true" />
       </button>
     </form>
-    <form action={resetLoginSession} className="login-reset-form">
-      <button type="submit" disabled={pending}>Reset sesi browser</button>
-      <small>Hanya mereset sesi di browser ini, bukan mengubah password.</small>
-    </form>
+    {/* Only useful when signing in keeps failing because of an old session. */}
+    {(error || sessionExpired || sessionReset) && (
+      <form action={resetLoginSession} className="login-reset-form">
+        <button type="submit" disabled={pending}>Masih gagal? Bersihkan sesi lama di browser ini</button>
+        <small>Tidak mengubah kata sandi.</small>
+      </form>
+    )}
   </>;
 }
