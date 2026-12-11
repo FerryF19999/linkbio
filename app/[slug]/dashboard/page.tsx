@@ -3,7 +3,8 @@ import { notFound, redirect } from "next/navigation";
 import { requireDashboardAccess } from "../../auth";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 import { seedProfiles } from "@/lib/seed-profiles";
-import OwnerDashboard, { type OwnerLinkDraft } from "../../app/OwnerDashboard";
+import OwnerDashboard from "../../app/OwnerDashboard";
+import type { PublicProfile } from "../PublicProfileClient";
 
 export const dynamic = "force-dynamic";
 
@@ -26,17 +27,20 @@ export default async function ProfileDashboardPage({ params }: { params: Promise
   const db = createSupabaseAdminClient();
   const { data } = await db.from("profiles").select("data").eq("public_id", slug).maybeSingle();
   const stored = (data?.data && typeof data.data === "object" ? data.data : seedProfiles[slug]) as
-    | { name?: string; bio?: string; links?: OwnerLinkDraft[] }
+    | Partial<PublicProfile>
     | undefined;
   if (!stored) notFound();
 
-  return (
-    <OwnerDashboard
-      slug={slug}
-      email={access.user.email}
-      initialName={stored.name ?? slug}
-      initialBio={stored.bio ?? ""}
-      initialLinks={(stored.links ?? []).map(({ id, title, url, enabled }) => ({ id, title, url, enabled: enabled !== false }))}
-    />
-  );
+  const profile: PublicProfile = {
+    theme: stored.theme || seedProfiles[slug]?.theme || "classic",
+    name: stored.name || slug,
+    bio: stored.bio ?? "",
+    links: Array.isArray(stored.links) ? stored.links : [],
+    profileImage: stored.profileImage,
+    products: [],
+    // The pinned card is defined in code, like on the public page.
+    promo: seedProfiles[slug]?.promo,
+  };
+
+  return <OwnerDashboard slug={slug} email={access.user.email} profile={profile} />;
 }

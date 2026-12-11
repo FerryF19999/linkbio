@@ -62,7 +62,7 @@ export type PublicProfile = {
   promo?: { title: string; url: string };
 };
 
-const themeStyles: Record<string, { bg: string; text: string; button: string; buttonText: string; outline?: boolean }> = {
+export const themeStyles: Record<string, { bg: string; text: string; button: string; buttonText: string; outline?: boolean }> = {
   classic: { bg: "#f8f8fb", text: "#0b0b0e", button: "#ffffff", buttonText: "#1a1a1f" },
   midnight: { bg: "#0a0a0a", text: "#ffffff", button: "#202020", buttonText: "#ffffff" },
   sunset: { bg: "linear-gradient(160deg,#bdeef1 0%,#e8d7ef 45%,#f06448 100%)", text: "#251b29", button: "#ffffff", buttonText: "#251b29" },
@@ -192,9 +192,12 @@ function getTrafficChannel(slug: string) {
 export default function PublicProfileClient({
   initialProfile,
   slug,
+  preview = false,
 }: {
   initialProfile: PublicProfile;
   slug: string;
+  /** Dashboard preview: no visit or click is recorded. */
+  preview?: boolean;
 }) {
   const profile = initialProfile;
   const [joined, setJoined] = useState(false);
@@ -222,7 +225,7 @@ export default function PublicProfileClient({
   }, [shareState]);
 
   useEffect(() => {
-    if (shouldSkipAnalytics()) return;
+    if (preview || shouldSkipAnalytics()) return;
 
     try {
       const sessionId = getAnalyticsSessionId();
@@ -248,13 +251,13 @@ export default function PublicProfileClient({
     } catch {
       // Analytics must never block the public profile experience.
     }
-  }, [slug]);
+  }, [slug, preview]);
 
   const trackClick = (
     item: { id: number; title: string; url: string },
     linkType: "link" | "product",
   ) => {
-    if (!item.url || item.url === "#" || shouldSkipAnalytics()) return;
+    if (preview || !item.url || item.url === "#" || shouldSkipAnalytics()) return;
     try {
       void fetch("/api/analytics", {
         method: "POST",
@@ -298,7 +301,7 @@ export default function PublicProfileClient({
   };
 
   return (
-    <main className={styles.shell} data-theme={profile.theme} data-profile={slug} style={themeVariables}>
+    <main className={styles.shell} data-theme={profile.theme} data-profile={slug} data-preview={preview || undefined} style={themeVariables}>
       <div className={styles.frame}>
         <header className={styles.masthead}>
           <Link className={styles.brand} href="/">

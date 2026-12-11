@@ -1,6 +1,6 @@
 /**
- * Rules for what a profile owner may change: name, bio and links. Theme,
- * profile image and anything else stay as they are on the stored profile.
+ * Rules for what a profile owner may change: name, bio, links and the theme
+ * (from OWNER_THEMES). Profile image and anything else stay as stored.
  */
 
 export type OwnerLink = {
@@ -13,7 +13,25 @@ export type OwnerLink = {
   image?: string;
 };
 
-export type OwnerEdit = { name?: unknown; bio?: unknown; links?: unknown };
+export type OwnerEdit = { name?: unknown; bio?: unknown; links?: unknown; theme?: unknown };
+
+/** Themes an owner may pick; ids match the public page's theme styles. */
+export const OWNER_THEMES = [
+  { id: "lekker", name: "Lekker" },
+  { id: "classic", name: "Classic" },
+  { id: "midnight", name: "Midnight" },
+  { id: "sunset", name: "Sunset" },
+  { id: "grid", name: "Mulberry" },
+  { id: "cream", name: "Editorial" },
+  { id: "forest", name: "Forest" },
+  { id: "cloud", name: "Cloud" },
+  { id: "earth", name: "Earth" },
+  { id: "berry", name: "Berry" },
+  { id: "violet", name: "Violet" },
+  { id: "mist", name: "Mist" },
+  { id: "paper", name: "Paper" },
+  { id: "aurora", name: "Aurora" },
+] as const;
 
 export const MAX_OWNER_LINKS = 30;
 
@@ -100,5 +118,11 @@ export function applyOwnerEdit(
     });
   }
 
-  return { data: { ...current, name, bio, links } };
+  let theme = current.theme;
+  if (edit.theme !== undefined) {
+    if (!OWNER_THEMES.some((option) => option.id === edit.theme)) return { error: "Tampilan yang dipilih tidak tersedia." };
+    theme = edit.theme;
+  }
+
+  return { data: { ...current, name, bio, links, theme } };
 }
