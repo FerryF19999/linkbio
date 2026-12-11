@@ -385,3 +385,29 @@
 .undoBar button { flex-shrink: 0; min-height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: #fff; color: #252030; font: inherit; font-weight: 700; cursor: pointer; }
 .item[data-invalid] { background: #fff6f5; box-shadow: inset 3px 0 0 #d92d20; }
 .titleInput[aria-invalid], .urlInput[aria-invalid] { border-color: #d92d20; background: #fff; }
+
+/* ---- Audit fixes (uxui-audit, 11 Dec) ---- */
+.countChip { white-space: nowrap; }
+@media (max-width: 820px) {
+  /* "Tersimpan" readable instead of 9px under the buttons */
+  .owner :global(.header-actions) > span[role="status"] { position: static; font-size: 11px; }
+  /* Nothing pending: the greyed Save button already says so, and the title needs the room */
+  .owner :global(.header-actions) > span[role="status"][data-state="saved"] { display: none; }
+}
+@media (max-width: 560px) {
+  /* Full link titles: title and address get the whole width, tools below */
+  .item {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "text text" "switch tools";
+    row-gap: 6px;
+    padding: 10px 8px 8px 12px;
+  }
+  .switch { justify-self: start; }
+  .itemTools { justify-self: end; }
+  .titleInput { white-space: normal; }
+
+  /* Two themes per row with shorter cards, so 14 themes are not 14 screens */
+  .owner :global(.dashboard-theme-grid) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .owner :global(.theme-card.compact .mini-profile) { height: 190px; padding: 18px 8px 12px; border-radius: 16px; }
+  .owner :global(.theme-card.compact .mini-avatar) { width: 44px; height: 30px; }
+}
