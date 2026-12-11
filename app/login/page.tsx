@@ -2,7 +2,7 @@ import Link from "next/link";
 import BrandLockup from "../BrandLockup";
 import { FiArrowLeft } from "react-icons/fi";
 import { redirect } from "next/navigation";
-import { adminEmail, getNemuUser, isAdminUser } from "../auth";
+import { dashboardAccessFor, getNemuUser } from "../auth";
 import LoginForm from "./LoginForm";
 
 export const dynamic = "force-dynamic";
@@ -15,7 +15,7 @@ export default async function LoginPage({
   const { user, authUnavailable } = await getNemuUser()
     .then((user) => ({ user, authUnavailable: false }))
     .catch(() => ({ user: null, authUnavailable: true }));
-  if (isAdminUser(user)) redirect("/app");
+  if (dashboardAccessFor(user)) redirect("/app");
 
   const params = await searchParams;
   const denied = Boolean(user) || params.denied === "1";
@@ -31,15 +31,15 @@ export default async function LoginPage({
       </Link>
       <section className="login-card login-card-admin">
         <div className="login-copy">
-          <h1>Masuk admin</h1>
-          <p>Masuk dengan akun admin NEMU untuk mengelola profil dan tautan.</p>
+          <h1>Masuk dashboard</h1>
+          <p>Masuk dengan email dan kata sandi akunmu untuk mengelola profil dan tautan.</p>
           {denied && (
             <div className="login-denied" role="alert">
               <strong>Akses terbatas</strong>
-              <span>Gunakan akun admin yang tertera di bawah.</span>
+              <span>Email ini belum punya akses ke dashboard.</span>
             </div>
           )}
-          <LoginForm email={adminEmail()} sessionExpired={sessionExpired} initialError={error} sessionReset={params.notice === "session-reset"} />
+          <LoginForm sessionExpired={sessionExpired} initialError={error} sessionReset={params.notice === "session-reset"} />
         </div>
       </section>
       <Link className="login-back" href="/"><FiArrowLeft aria-hidden="true" /> Kembali ke beranda</Link>

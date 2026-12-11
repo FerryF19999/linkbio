@@ -5,7 +5,8 @@ import BrandLockup from "../BrandLockup";
 import { Fragment, useEffect, useState, type CSSProperties } from "react";
 import type { IconType } from "react-icons";
 import { FaLinkedin } from "react-icons/fa6";
-import { FiActivity, FiArrowUpRight, FiCamera, FiCheck, FiExternalLink, FiGlobe, FiMail, FiShare2, FiShoppingBag } from "react-icons/fi";
+import { MdDeliveryDining } from "react-icons/md";
+import { FiActivity, FiArrowUpRight, FiBookOpen, FiCamera, FiCheck, FiExternalLink, FiGlobe, FiMail, FiMapPin, FiShare2, FiShoppingBag } from "react-icons/fi";
 import { destinationLabel } from "@/lib/profile-links";
 import { groupNemuLinks } from "@/lib/profile-groups";
 import styles from "./PublicProfile.module.css";
@@ -57,6 +58,8 @@ export type PublicProfile = {
   profileImage?: string;
   products?: PublicProduct[];
   emailCapture?: boolean;
+  /** Small card pinned to the page edge while scrolling. */
+  promo?: { title: string; url: string };
 };
 
 const themeStyles: Record<string, { bg: string; text: string; button: string; buttonText: string; outline?: boolean }> = {
@@ -72,6 +75,7 @@ const themeStyles: Record<string, { bg: string; text: string; button: string; bu
   violet: { bg: "#9252c9", text: "#ffffff", button: "#ead6ff", buttonText: "#4b1a70" },
   mist: { bg: "#c7dbe1", text: "#183038", button: "#dcecef", buttonText: "#183038" },
   paper: { bg: "#eeeee4", text: "#171717", button: "#ffffff", buttonText: "#171717", outline: true },
+  lekker: { bg: "#ffed4f", text: "#1d1b0a", button: "#fffbe0", buttonText: "#1d1b0a" },
   aurora: { bg: "linear-gradient(#17122380, #17122380), radial-gradient(circle at 75% 22%,#ffac38 0%,#ec5d49 30%,#46d1a0 67%,#134754 100%)", text: "#ffffff", button: "#ffffff", buttonText: "#171717" },
 };
 
@@ -98,6 +102,11 @@ const brandIcons: Record<string, IconType> = {
   apple: SiApplemusic,
   email: FiMail,
   external: FiExternalLink,
+  delivery: MdDeliveryDining,
+  menu: FiBookOpen,
+  map: FiMapPin,
+  // WhatsApp as a full row, kept out of the social icon strip.
+  chat: SiWhatsapp,
 };
 
 const socialIcons = new Set(["instagram", "tiktok", "linkedin", "youtube", "facebook", "x", "threads", "whatsapp"]);
@@ -308,6 +317,23 @@ export default function PublicProfileClient({
         )}
         <div className={styles.layout}>
           <section aria-labelledby="profile-name" className={styles.identity}>
+            {profile.promo && (
+              <a
+                className={styles.promo}
+                href={profile.promo.url}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img className={styles.promoMark} src="/favicon.svg" alt="" width={22} height={22} />
+                <strong>{profile.promo.title}</strong>
+                <span className={styles.promoBrand}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/favicon.svg" alt="" width={10} height={10} />
+                  nemu <em>food</em>
+                </span>
+              </a>
+            )}
             {isNemu && <span className={styles.identityLabel}>KENALI NEMU LEBIH DEKAT</span>}
             <div
               aria-hidden="true"

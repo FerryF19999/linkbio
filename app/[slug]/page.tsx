@@ -1,5 +1,6 @@
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 import { nourriProfile } from "@/lib/nourri-profile";
+import { bossLekkerProfile } from "@/lib/bosslekker-profile";
 import type { Metadata } from "next";
 import PublicProfileClient, {
   type PublicProfile,
@@ -335,6 +336,17 @@ const profilePages = [
     imageAlt: "Dua pelari di lintasan atletik untuk Nourri Active",
     icon: { url: "/nourri-icon.png", type: "image/png" },
   },
+  {
+    slug: "bosslekker",
+    profile: bossLekkerProfile,
+    siteName: "Boss Lekker",
+    title: "Boss Lekker Surabaya | Pesan Lekker Premium",
+    description: "Pesan Boss Lekker lewat website order, GoFood, GrabFood, ShopeeFood, atau WhatsApp. Cabang Mulyosari dan Unesa Citraland, buka setiap hari 16.00–22.30.",
+    keywords: ["Boss Lekker", "lekker Surabaya", "lekker Mulyosari", "lekker Unesa"],
+    image: "/bosslekker/og.jpg",
+    imageAlt: "Logo Boss Lekker",
+    icon: { url: "/bosslekker/avatar.webp", type: "image/webp" },
+  },
 ];
 
 function profilePageFor(slug: string) {
@@ -377,6 +389,7 @@ export default async function PublicProfilePage({
         profileImage: stored.profileImage,
         products: Array.isArray(stored.products) ? stored.products : [],
         emailCapture: Boolean(stored.emailCapture),
+        promo: routeFallback.promo,
       };
     }
   } catch {

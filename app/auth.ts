@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { AuthServiceUnavailableError, isMissingAuthSession } from "@/lib/auth-errors";
+import { ownedProfileSlug } from "@/lib/profile-owners";
 
 export type NemuUser = {
   displayName: string;
@@ -49,6 +50,26 @@ export async function getNemuUser(): Promise<NemuUser | null> {
 export function isAdminUser(user: NemuUser | null): user is NemuUser {
   const allowed = adminEmail();
   return Boolean(allowed) && user?.email.toLowerCase() === allowed;
+}
+
+export type DashboardAccess =
+  | { user: NemuUser; role: "admin" }
+  | { user: NemuUser; role: "owner"; slug: string };
+
+/** Admin sees everything; a profile owner sees only their own profile. */
+export function dashboardAccessFor(user: NemuUser | null): DashboardAccess | null {
+  if (!user) return null;
+  const slug = ownedProfileSlug(user.email);
+  if (isAdminUser(user)) return { user, role: "admin" };
+  return slug ? { user, role: "owner", slug } : null;
+}
+
+export async function requireDashboardAccess(): Promise<DashboardAccess> {
+  const user = await getNemuUser();
+  if (!user) redirect("/login");
+  const access = dashboardAccessFor(user);
+  if (!access) redirect("/login?denied=1");
+  return access;
 }
 
 export async function requireAdminUser(): Promise<NemuUser> {
