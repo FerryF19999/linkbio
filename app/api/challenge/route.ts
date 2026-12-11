@@ -1,4 +1,5 @@
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
+import { clientIp, rateLimit, serverError, tooManyRequests } from "@/lib/api-guard";
 import { getNemuUser, isAdminUser } from "../../auth";
 
 export const runtime = "nodejs";
@@ -43,6 +44,9 @@ function checked(formData: FormData, field: string) {
 export async function POST(request: Request) {
   let uploadedPath = "";
   try {
+    const wait = rateLimit(`challenge:${clientIp(request)}`, 10, 60 * 60_000);
+    if (wait) return tooManyRequests(wait, "Terlalu banyak pendaftaran dari jaringan ini. Coba lagi nanti.");
+
     const formData = await request.formData();
     if (cleanText(formData.get("website"), 100)) {
       return Response.json({ ok: true });
@@ -155,10 +159,7 @@ export async function POST(request: Request) {
       { status: 201, headers: { "cache-control": "no-store" } },
     );
   } catch (error) {
-    return Response.json(
-      { error: error instanceof Error ? error.message : "Pendaftaran belum berhasil. Silakan coba lagi." },
-      { status: 500 },
-    );
+    return serverError(error, "Pendaftaran belum berhasil. Silakan coba lagi.", "challenge:post");
   }
 }
 
@@ -212,9 +213,6 @@ export async function GET() {
 
     return Response.json({ entries }, { headers: { "cache-control": "no-store" } });
   } catch (error) {
-    return Response.json(
-      { error: error instanceof Error ? error.message : "Unable to load challenge submissions." },
-      { status: 500 },
-    );
+    return serverError(error, "Unable to load challenge submissions.", "challenge:get");
   }
 }

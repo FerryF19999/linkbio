@@ -1,9 +1,10 @@
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
+import { clientIp, rateLimit, serverError, tooManyRequests } from "@/lib/api-guard";
 import { getNemuUser, isAdminUser } from "../../auth";
 import { createHash } from "node:crypto";
 
 import { trackedProfiles } from "@/lib/tracked-profiles";
-import { nourriProfile } from "@/lib/nourri-profile";
+import { seedProfiles } from "@/lib/seed-profiles";
 
 const trackedChannels = ["instagram", "tiktok", "youtube", "facebook", "x", "threads"] as const;
 type TrackedChannel = (typeof trackedChannels)[number];
@@ -202,9 +203,9 @@ async function isRateLimited(
   return data !== true;
 }
 
-async function ensureNourriProfile(db: ReturnType<typeof createSupabaseAdminClient>) {
+async function ensureSeedProfile(db: ReturnType<typeof createSupabaseAdminClient>, publicId: string) {
   const { error } = await db.from("profiles").upsert(
-    { public_id: "nourriactive", edit_token_hash: "supabase-admin", data: nourriProfile },
+    { public_id: publicId, edit_token_hash: "supabase-admin", data: seedProfiles[publicId] },
     { onConflict: "public_id", ignoreDuplicates: true },
   );
   if (error) throw error;
@@ -212,6 +213,10 @@ async function ensureNourriProfile(db: ReturnType<typeof createSupabaseAdminClie
 
 export async function POST(request: Request) {
   try {
+    // Generous on purpose: many mobile visitors share one carrier IP.
+    const wait = rateLimit(`analytics:${clientIp(request)}`, 300, 60_000);
+    if (wait) return tooManyRequests(wait, "Too many events.");
+
     const payload = (await request.json()) as {
       event?: unknown;
       publicId?: unknown;
@@ -266,11 +271,11 @@ export async function POST(request: Request) {
         .eq("public_id", publicId)
         .maybeSingle();
       if (profileError) throw profileError;
-      if (!storedProfile && publicId !== "nourriactive") {
+      if (!storedProfile && !seedProfiles[publicId]) {
         return Response.json({ error: "Profile not found." }, { status: 404 });
       }
 
-      const profileData = (storedProfile ? storedProfile.data : nourriProfile) as {
+      const profileData = (storedProfile ? storedProfile.data : seedProfiles[publicId]) as {
         links?: Array<{
           id?: string | number;
           title?: string;
@@ -296,7 +301,7 @@ export async function POST(request: Request) {
         return Response.json({ error: "Tracked link not found." }, { status: 400 });
       }
 
-      if (!storedProfile) await ensureNourriProfile(db);
+      if (!storedProfile) await ensureSeedProfile(db, publicId);
       const { error: clickError } = await db.from("profile_clicks").upsert(
         {
           public_id: publicId,
@@ -340,9 +345,9 @@ export async function POST(request: Request) {
       },
     );
     let { error } = await recordView();
-    if (error?.code === "23503" && publicId === "nourriactive") {
+    if (error?.code === "23503" && seedProfiles[publicId]) {
       // The first visit may arrive before the profile has a database row.
-      await ensureNourriProfile(db);
+      await ensureSeedProfile(db, publicId);
       ({ error } = await recordView());
     }
     if (error) throw error;
@@ -356,10 +361,7 @@ export async function POST(request: Request) {
       },
     );
   } catch (error) {
-    return Response.json(
-      { error: error instanceof Error ? error.message : "Unable to record view." },
-      { status: 500 },
-    );
+    return serverError(error, "Unable to record view.", "analytics:post");
   }
 }
 
@@ -559,9 +561,6 @@ export async function GET(request: Request) {
       },
     );
   } catch (error) {
-    return Response.json(
-      { error: error instanceof Error ? error.message : "Unable to load analytics." },
-      { status: 500 },
-    );
+    return serverError(error, "Unable to load analytics.", "analytics:get");
   }
 }

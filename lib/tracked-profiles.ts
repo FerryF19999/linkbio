@@ -2,4 +2,5 @@ export const trackedProfiles = [
   { slug: "nemu-ai", label: "NEMU AI", shortLabel: "NEMU AI" },
   { slug: "cekhargadisini", label: "Cek Harga di Sini", shortLabel: "Cek Harga" },
   { slug: "nourriactive", label: "Nourri Active", shortLabel: "Nourri" },
+  { slug: "bosslekker", label: "Boss Lekker", shortLabel: "Boss Lekker" },
 ] as const;

@@ -1,0 +1,151 @@
+.page {
+  min-height: 100svh;
+  background: #f7f5fb;
+  color: #252030;
+}
+
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: max(12px, env(safe-area-inset-top)) clamp(14px, 4vw, 32px) 12px;
+  border-bottom: 1px solid #e8e4f0;
+  background: #fff;
+}
+.topActions { display: flex; gap: 6px; }
+.ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid #e2ddeb;
+  border-radius: 999px;
+  color: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.body {
+  display: grid;
+  gap: 16px;
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 20px clamp(12px, 4vw, 24px) max(32px, env(safe-area-inset-bottom));
+}
+
+.card {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  border: 1px solid #e8e4f0;
+  border-radius: 18px;
+  background: #fff;
+}
+.card h1, .card h2 { margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -.02em; }
+.cardHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.hint { margin: -6px 0 0; color: #6c6677; font-size: 13px; line-height: 1.5; }
+
+.field { display: grid; gap: 6px; font-size: 13px; font-weight: 600; }
+.field input, .field textarea, .linkFields input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #dcd7e6;
+  border-radius: 12px;
+  background: #fbfaff;
+  color: inherit;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 400;
+}
+.field textarea { resize: vertical; line-height: 1.5; }
+:is(.field input, .field textarea, .linkFields input):focus-visible { outline: 2px solid #704bfd; outline-offset: 1px; }
+
+.add, .saveBar button, .passwordForm button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: #704bfd;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+:is(.add, .saveBar button, .passwordForm button):disabled { opacity: .6; cursor: default; }
+
+.links { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.link {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid #ebe7f2;
+  border-radius: 14px;
+  background: #fff;
+}
+.link[data-off] { background: #f6f5f8; }
+.link[data-off] .linkFields { opacity: .55; }
+.linkFields { display: grid; gap: 6px; }
+.linkFields input:first-child { font-weight: 600; }
+.linkTools { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.toggle { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; font-size: 13px; font-weight: 600; cursor: pointer; }
+.toggle input { width: 18px; height: 18px; accent-color: #704bfd; }
+.iconButtons { display: flex; gap: 4px; }
+.iconButtons button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid #e2ddeb;
+  border-radius: 10px;
+  background: #fff;
+  color: inherit;
+  cursor: pointer;
+}
+.iconButtons button:disabled { opacity: .35; cursor: default; }
+.iconButtons button:last-child { color: #b42318; }
+
+.saveBar {
+  position: sticky;
+  bottom: max(10px, env(safe-area-inset-bottom));
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 10px 10px 16px;
+  border: 1px solid #e8e4f0;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 10px 26px rgb(37 32 48 / 12%);
+}
+.saveBar span { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #6c6677; }
+.saveBar span[data-status="saved"] { color: #147a3c; }
+.saveBar span[data-status="error"] { color: #b42318; }
+
+.passwordForm { display: grid; gap: 12px; }
+.passwordForm button { justify-self: start; }
+.notice { margin: 0; font-size: 13px; }
+.notice[data-status="done"] { color: #147a3c; }
+.notice[data-status="error"] { color: #b42318; }
+
+@media (hover: hover) {
+  .ghost:hover, .iconButtons button:not(:disabled):hover { background: #f4f1fb; }
+}
+
+@media (max-width: 480px) {
+  .ghost { padding: 0 10px; font-size: 12px; }
+  .saveBar { border-radius: 18px; flex-direction: column; align-items: stretch; padding: 10px; }
+  .saveBar span { justify-content: center; }
+}

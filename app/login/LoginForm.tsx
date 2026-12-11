@@ -4,8 +4,7 @@ import { useActionState, useState } from "react";
 import { FiArrowRight, FiEye, FiEyeOff } from "react-icons/fi";
 import { resetLoginSession, signIn } from "./actions";
 
-export default function LoginForm({ email, sessionExpired, initialError, sessionReset }: {
-  email: string;
+export default function LoginForm({ sessionExpired, initialError, sessionReset }: {
   sessionExpired: boolean;
   initialError: string;
   sessionReset: boolean;
@@ -24,8 +23,8 @@ export default function LoginForm({ email, sessionExpired, initialError, session
     </div>}
     <form action={action} className="admin-login-form" aria-busy={pending}>
       <div className="admin-account-field">
-        <label htmlFor="admin-email">Email admin</label>
-        <input id="admin-email" name="email" type="email" value={email} readOnly autoComplete="username" />
+        <label htmlFor="admin-email">Email</label>
+        <input id="admin-email" name="email" type="email" required autoComplete="username" placeholder="nama@email.com" />
       </div>
       <div className="admin-account-field">
         <label htmlFor="admin-password">Kata sandi</label>

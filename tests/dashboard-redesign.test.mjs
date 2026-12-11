@@ -2,10 +2,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-test('dashboard keeps server admin protection and has no design simulation in production source', async () => {
+test('dashboard keeps server-side access protection and has no design simulation in production source', async () => {
   const route = await readFile(new URL('../app/app/page.tsx', import.meta.url), 'utf8');
   const client = await readFile(new URL('../app/app/ClientDashboard.tsx', import.meta.url), 'utf8');
-  assert.match(route, /await requireAdminUser\(\)/);
+  assert.match(route, /await requireDashboardAccess\(\)/);
+  assert.match(route, /redirect\(`\/\$\{access.slug\}\/dashboard`\)/);
+  const ownerRoute = await readFile(new URL('../app/[slug]/dashboard/page.tsx', import.meta.url), 'utf8');
+  assert.match(ownerRoute, /await requireDashboardAccess\(\)/);
+  assert.match(ownerRoute, /access.role === "owner" && access.slug !== slug/);
   assert.doesNotMatch(client, /design-review|designFailureCount|TEMPORARY LOCAL|Simulasi gagal/);
   assert.match(client, /response.status === 401 \|\| response.status === 403/);
 });

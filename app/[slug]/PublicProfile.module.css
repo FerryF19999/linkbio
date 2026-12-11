@@ -66,6 +66,7 @@
   padding-block: 32px 48px;
 }
 .identity {
+  position: relative;
   display: grid;
   justify-items: center;
   text-align: center;
@@ -247,6 +248,49 @@
 @media (max-width: 350px) {
   .socials { gap: 3px; }
   .brand { font-size: 14px; }
+}
+
+/* "Website gratis" card beside the avatar, top right of the profile header */
+.promo {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  width: 112px;
+  padding: 14px 10px 10px;
+  border: 1px solid #ece6f7;
+  border-radius: 18px;
+  background: #fffdf8;
+  box-shadow: 0 8px 22px rgb(29 27 10 / 12%);
+  color: #252030;
+  text-align: center;
+  text-decoration: none;
+}
+.promo strong { font-size: 14px; font-weight: 500; line-height: 1.3; letter-spacing: -.01em; }
+.promoMark { width: 22px; height: 22px; }
+.promoBrand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  padding-top: 8px;
+  border-top: 1px solid #ece6f7;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: -.02em;
+}
+.promoBrand img { width: 10px; height: 10px; }
+.promoBrand em { font-style: normal; font-size: 10px; font-weight: 600; color: #704bfd; }
+@media (hover: hover) { .promo:hover { border-color: #704bfd; } }
+@media (max-width: 760px) {
+  .promo { width: 92px; padding: 10px 6px 8px; gap: 5px; border-radius: 15px; }
+  .promo strong { font-size: 12px; }
+  .promoMark { width: 18px; height: 18px; }
+  .promoBrand { padding-top: 6px; font-size: 11px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

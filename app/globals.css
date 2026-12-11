@@ -238,6 +238,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 .click-trend-summary span i.nemu-ai { background: #6b25ed; }
 .click-trend-summary span i.cekhargadisini { background: #22b573; }
 .click-trend-summary span i.nourriactive { background: #c36a24; }
+.click-trend-summary span i.bosslekker { background: #d9b800; }
 .click-trend-summary span b { color: #111; font-size: 13px; }
 .click-trend-summary > strong { margin-left: auto; color: #111; font-size: 13px; }
 .click-trend-scroll { overflow-x: auto; padding: 8px 2px 4px; }
@@ -251,6 +252,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 .click-trend-bars i.nemu-ai { background: linear-gradient(#9756ff,#6b25ed); }
 .click-trend-bars i.cekhargadisini { background: linear-gradient(#55d69a,#15995c); }
 .click-trend-bars i.nourriactive { background: linear-gradient(#ffa45d,#bf601e); }
+.click-trend-bars i.bosslekker { background: linear-gradient(#ffe766,#c9a900); }
 .click-trend-bars i.zero { background: #e8e6eb; }
 .click-report-heading { margin-top: 26px; }
 .click-report-heading h3 { margin: 0 0 6px; font-size: 17px; }

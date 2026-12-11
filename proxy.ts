@@ -34,7 +34,7 @@ export async function proxy(request: NextRequest) {
   });
 
   await supabase.auth.getUser();
-  if (/^\/(?:login|app|auth|api)(?:\/|$)/.test(request.nextUrl.pathname)) {
+  if (/^\/(?:login|app|auth|api)(?:\/|$)|^\/[^/]+\/dashboard\/?$/.test(request.nextUrl.pathname)) {
     response.headers.set("Cache-Control", "private, no-store, max-age=0, must-revalidate");
     response.headers.set("Pragma", "no-cache");
     response.headers.set("Expires", "0");

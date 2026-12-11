@@ -1,11 +1,15 @@
-import { requireAdminUser } from "../auth";
+import { redirect } from "next/navigation";
+import { requireDashboardAccess } from "../auth";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 import ClientDashboard, { type ProfileData } from "./ClientDashboard";
 
 export const dynamic = "force-dynamic";
 
 async function ProtectedDashboard() {
-  await requireAdminUser();
+  const access = await requireDashboardAccess();
+  // Profile owners have their own address: /<slug>/dashboard.
+  if (access.role === "owner") redirect(`/${access.slug}/dashboard`);
+
   const db = createSupabaseAdminClient();
   const { data } = await db
     .from("profiles")

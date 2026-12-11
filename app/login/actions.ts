@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { adminEmail } from "../auth";
+import { ownedProfileSlug } from "@/lib/profile-owners";
 import { clearSupabaseSessionCookies, createSupabaseServerClient } from "@/lib/supabase/server";
 import { loginErrorMessage } from "@/lib/auth-errors";
 
@@ -11,8 +12,9 @@ export async function signIn(_previousState: LoginState, formData: FormData): Pr
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
 
-  if (email !== adminEmail()) {
-    return { error: "Akun ini tidak memiliki akses admin." };
+  const admin = adminEmail();
+  if (!(admin && email === admin) && !ownedProfileSlug(email)) {
+    return { error: "Email ini belum punya akses ke dashboard." };
   }
   if (password.length < 8) {
     return { error: "Masukkan password admin minimal 8 karakter." };
