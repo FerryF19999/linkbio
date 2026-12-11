@@ -11,7 +11,8 @@ export async function signIn(_previousState: LoginState, formData: FormData): Pr
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
 
-  if (email !== adminEmail()) {
+  const allowed = adminEmail();
+  if (!allowed || email !== allowed) {
     return { error: "Akun ini tidak memiliki akses admin." };
   }
   if (password.length < 8) {

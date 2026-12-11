@@ -8,11 +8,10 @@ export type NemuUser = {
   fullName: string | null;
 };
 
+// The admin email lives only in the deployment environment, never in this
+// public repository. When ADMIN_EMAIL is unset nobody is treated as admin.
 export function adminEmail() {
-  return (
-    process.env.ADMIN_EMAIL?.trim().toLowerCase() ||
-    "openclawid6@gmail.com"
-  );
+  return process.env.ADMIN_EMAIL?.trim().toLowerCase() ?? "";
 }
 
 export async function getNemuUser(): Promise<NemuUser | null> {
@@ -48,7 +47,8 @@ export async function getNemuUser(): Promise<NemuUser | null> {
 }
 
 export function isAdminUser(user: NemuUser | null): user is NemuUser {
-  return user?.email.toLowerCase() === adminEmail();
+  const allowed = adminEmail();
+  return Boolean(allowed) && user?.email.toLowerCase() === allowed;
 }
 
 export async function requireAdminUser(): Promise<NemuUser> {

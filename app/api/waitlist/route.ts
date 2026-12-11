@@ -1,5 +1,6 @@
 import { getNemuUser, isAdminUser } from "../../auth";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
+import { clientIp, rateLimit, serverError, tooManyRequests } from "@/lib/api-guard";
 
 function cleanName(value: unknown) {
   return String(value ?? "").trim().replace(/\s+/g, " ").slice(0, 80);
@@ -15,6 +16,9 @@ function isValidEmail(value: string) {
 
 export async function POST(request: Request) {
   try {
+    const wait = rateLimit(`waitlist:${clientIp(request)}`, 10, 10 * 60_000);
+    if (wait) return tooManyRequests(wait, "Terlalu banyak percobaan. Coba lagi beberapa menit lagi.");
+
     const payload = (await request.json()) as { name?: unknown; email?: unknown };
     const name = cleanName(payload.name);
     const email = cleanEmail(payload.email);
@@ -45,21 +49,11 @@ export async function POST(request: Request) {
       if (insertError && insertError.code !== "23505") throw insertError;
     }
 
-    const { count: total, error: countError } = await db
-      .from("waitlist_entries")
-      .select("id", { count: "exact", head: true });
-    if (countError) throw countError;
-
-    return Response.json({
-      ok: true,
-      alreadyJoined: Boolean(existing),
-      total: total ?? 0,
-    });
+    // Same answer for new and existing emails, so the form cannot be used to
+    // check who is on the list.
+    return Response.json({ ok: true }, { headers: { "cache-control": "no-store" } });
   } catch (error) {
-    return Response.json(
-      { error: error instanceof Error ? error.message : "Unable to join the waitlist." },
-      { status: 500 },
-    );
+    return serverError(error, "Unable to join the waitlist.", "waitlist:post");
   }
 }
 
@@ -100,9 +94,6 @@ export async function GET() {
       { headers: { "cache-control": "no-store" } },
     );
   } catch (error) {
-    return Response.json(
-      { error: error instanceof Error ? error.message : "Unable to load the waitlist." },
-      { status: 500 },
-    );
+    return serverError(error, "Unable to load the waitlist.", "waitlist:get");
   }
 }

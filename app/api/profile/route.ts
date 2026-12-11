@@ -1,4 +1,5 @@
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
+import { serverError } from "@/lib/api-guard";
 import { getNemuUser, isAdminUser } from "../../auth";
 
 function cleanPublicId(value: unknown) {
@@ -42,7 +43,7 @@ export async function GET(request: Request) {
     };
     return Response.json({ profile: publicProfile, updatedAt: profile.updated_at });
   } catch (error) {
-    return Response.json({ error: error instanceof Error ? error.message : "Unable to load profile" }, { status: 500 });
+    return serverError(error, "Unable to load profile", "profile:get");
   }
 }
 
@@ -87,6 +88,6 @@ export async function POST(request: Request) {
     if (upsertError) throw upsertError;
     return Response.json({ ok: true, publicId });
   } catch (error) {
-    return Response.json({ error: error instanceof Error ? error.message : "Unable to save profile" }, { status: 500 });
+    return serverError(error, "Unable to save profile", "profile:post");
   }
 }

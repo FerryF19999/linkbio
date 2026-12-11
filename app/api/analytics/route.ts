@@ -1,4 +1,5 @@
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
+import { clientIp, rateLimit, serverError, tooManyRequests } from "@/lib/api-guard";
 import { getNemuUser, isAdminUser } from "../../auth";
 import { createHash } from "node:crypto";
 
@@ -212,6 +213,10 @@ async function ensureNourriProfile(db: ReturnType<typeof createSupabaseAdminClie
 
 export async function POST(request: Request) {
   try {
+    // Generous on purpose: many mobile visitors share one carrier IP.
+    const wait = rateLimit(`analytics:${clientIp(request)}`, 300, 60_000);
+    if (wait) return tooManyRequests(wait, "Too many events.");
+
     const payload = (await request.json()) as {
       event?: unknown;
       publicId?: unknown;
@@ -356,10 +361,7 @@ export async function POST(request: Request) {
       },
     );
   } catch (error) {
-    return Response.json(
-      { error: error instanceof Error ? error.message : "Unable to record view." },
-      { status: 500 },
-    );
+    return serverError(error, "Unable to record view.", "analytics:post");
   }
 }
 
@@ -559,9 +561,6 @@ export async function GET(request: Request) {
       },
     );
   } catch (error) {
-    return Response.json(
-      { error: error instanceof Error ? error.message : "Unable to load analytics." },
-      { status: 500 },
-    );
+    return serverError(error, "Unable to load analytics.", "analytics:get");
   }
 }

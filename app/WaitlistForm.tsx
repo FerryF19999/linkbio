@@ -28,14 +28,10 @@ export default function WaitlistForm() {
         }),
       });
       if (!response.ok) throw new Error();
-      const result = (await response.json()) as { alreadyJoined?: boolean };
-
       form.reset();
       setState({
         type: "success",
-        message: result.alreadyJoined
-          ? "Email ini sudah terdaftar untuk akses gratis."
-          : "Pendaftaran akses gratis berhasil. Kami akan menghubungimu lewat email saat akses tersedia.",
+        message: "Pendaftaran akses gratis berhasil. Kami akan menghubungimu lewat email saat akses tersedia.",
       });
     } catch {
       setState({
