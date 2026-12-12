@@ -53,6 +53,8 @@
 .lightAction { margin-top: 3px; justify-content: space-between; }
 .lightAction:disabled { background: #74638f; cursor: wait; }
 .formNote { display: block; font-size: 11px; color: #77707e; margin-top: 16px; text-align: center; line-height: 1.6; }
+.signupForm .loginNote { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px; margin: 12px 0 0; font-size: 13px; color: #6b6475; }
+.loginNote a { display: inline-flex; align-items: center; min-height: 44px; color: #5932ba; font-weight: 600; text-underline-offset: 3px; }
 .message { margin: 0; font-size: 14px; line-height: 1.6; }
 .message:not(:empty) { margin-top: 16px; padding: 12px; border-radius: 8px; }
 .message[data-state="error"] { color: #9b2626; background: #fff0ee; }

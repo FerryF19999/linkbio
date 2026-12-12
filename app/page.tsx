@@ -69,6 +69,7 @@ export default async function LandingPage() {
                 <p>Akses dibuka bertahap. Kami akan mengabarimu lewat email saat akses tersedia.</p>
                 <WaitlistForm />
                 <span className={styles.formNote}>Cukup nama dan email. Tanpa kartu kredit.</span>
+                <p className={styles.loginNote}>Sudah punya akses? <Link href="/login">Login ke dashboard</Link></p>
               </>}
             </div>
           </div>

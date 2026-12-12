@@ -4,7 +4,8 @@
 .bar a { text-decoration: none; }
 .brand { flex-shrink: 0; gap: 7px; color: #252030; min-height: 44px; }
 .desktopNav { margin-left: auto; gap: 5px; }
-.desktopNav a, .signup, .mobileNav a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 9px; padding-inline: 13px; font-size: 14px; font-weight: 550; white-space: nowrap; }
+.desktopNav a, .signup, .login, .mobileNav a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 9px; padding-inline: 13px; font-size: 14px; font-weight: 550; white-space: nowrap; }
+.login { color: #5023c5; border: 1px solid #ddd5ef; background: #fff; }
 .desktopNav a, .mobileNav a { color: #635b6f; }
 .actions { gap: 8px; }
 .signup { min-height: 46px; padding-inline: 21px; background: #5d33df; color: #fff; font-weight: 650; }
@@ -12,8 +13,8 @@
 .skipLink { position: absolute; top: -100px; left: 24px; padding: 14px; border-radius: 8px; background: white; color: #5023c5; z-index: 10; }
 .skipLink:focus { top: 12px; }
 .header :is(a,button):focus-visible { outline: 3px solid #704bfd; outline-offset: 4px; }
-@media (hover:hover) { .desktopNav a:hover, .toggle:hover, .mobileNav a:hover { background: #f3effb; color: #5023c5; } .signup:hover { background: #4d26c6; } }
-@media (max-width: 860px) {
+@media (hover:hover) { .desktopNav a:hover, .login:hover, .toggle:hover, .mobileNav a:hover { background: #f3effb; color: #5023c5; } .signup:hover { background: #4d26c6; } }
+@media (max-width: 1000px) {
   .header { padding: 0 20px; }
   .bar { min-height: 76px; gap: 12px; }
   .brand { gap: 5px; }
@@ -26,4 +27,12 @@
   .mobileNav a { justify-content: flex-start; min-height: 48px; }
 }
 @media (max-width: 390px) { .header { padding-inline: 16px; } .bar { gap: 8px; } .actions { gap: 5px; } .signup { padding-inline: 11px; font-size: 12px; } }
-@media (max-width: 350px) { .signup { display: none; } }
+@media (max-width: 600px) {
+  .bar { flex-wrap: wrap; gap: 10px 8px; padding-block: 12px; }
+  .brand { flex: 1; }
+  .actions { display: contents; }
+  .login { min-width: 62px; font-size: 13px; }
+  .toggle { flex-shrink: 0; }
+  .signup { order: 5; flex-basis: 100%; min-height: 44px; font-size: 14px; }
+  .mobileNav:not([hidden]) { inset-block-start: calc(100% + 4px); }
+}
