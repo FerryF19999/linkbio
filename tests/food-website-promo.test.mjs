@@ -54,3 +54,17 @@ test('floating capsule repeats every four seconds and pauses for targeting and r
   assert.match(component, /document.addEventListener\("visibilitychange", syncVisibility\)/);
   assert.match(component, /document.removeEventListener\("visibilitychange", syncVisibility\)/);
 });
+
+test('promo uses a single high-contrast branded capsule instead of nested pale pills', async () => {
+  const css = await source('app/FoodWebsitePromo.module.css');
+  assert.match(css, /\.pill \{[^}]*background: #5d33df/);
+  assert.match(css, /\.action \{[^}]*color: #fff;[^}]*background: transparent/);
+  assert.match(css, /\.close::before/);
+  assert.doesNotMatch(css, /#f5f0ff/);
+  const luminance = (hex) => {
+    const rgb = hex.match(/../g).map((part) => parseInt(part, 16) / 255)
+      .map((value) => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+    return rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722;
+  };
+  assert.ok((1.05 / (luminance('5d33df') + 0.05)) >= 4.5);
+});
