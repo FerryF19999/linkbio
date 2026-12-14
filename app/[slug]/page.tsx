@@ -1,6 +1,7 @@
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 import { nourriProfile } from "@/lib/nourri-profile";
 import { bossLekkerProfile } from "@/lib/bosslekker-profile";
+import { sarvenaProfile } from "@/lib/sarvena-profile";
 import type { Metadata } from "next";
 import PublicProfileClient, {
   type PublicProfile,
@@ -36,14 +37,14 @@ export async function generateMetadata({
       images: [
         {
           url: image,
-          width: 1200,
-          height: 630,
+          width: page.imageSize ?? 1200,
+          height: page.imageSize ?? 630,
           alt: page.imageAlt,
         },
       ],
     },
     twitter: {
-      card: "summary_large_image",
+      card: page.imageSize ? "summary" : "summary_large_image",
       title,
       description,
       images: [image],
@@ -346,6 +347,18 @@ const profilePages = [
     image: "/bosslekker/og.jpg",
     imageAlt: "Logo Boss Lekker",
     icon: { url: "/bosslekker/avatar.webp", type: "image/webp" },
+  },
+  {
+    slug: "sarvenacafe",
+    profile: sarvenaProfile,
+    siteName: "Sarvena Cafe",
+    title: "Sarvena Cafe Pekanbaru | Menu, Pesan & Lokasi",
+    description: "Lihat menu, pesan online, atau buka petunjuk arah ke Sarvena Cafe di Jl. Arifin Ahmad No. 6 & 7, Pekanbaru.",
+    keywords: ["Sarvena Cafe", "menu Sarvena", "kafe Pekanbaru", "Arifin Ahmad"],
+    image: "/sarvenacafe/logo.jpg",
+    imageSize: 512,
+    imageAlt: "Logo Sarvena Cafe",
+    icon: { url: "/sarvenacafe/logo.jpg", type: "image/jpeg" },
   },
 ];
 

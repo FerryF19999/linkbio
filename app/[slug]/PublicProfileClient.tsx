@@ -77,6 +77,7 @@ export const themeStyles: Record<string, { bg: string; text: string; button: str
   mist: { bg: "#c7dbe1", text: "#183038", button: "#dcecef", buttonText: "#183038" },
   paper: { bg: "#eeeee4", text: "#171717", button: "#ffffff", buttonText: "#171717", outline: true },
   lekker: { bg: "#ffed4f", text: "#1d1b0a", button: "#fffbe0", buttonText: "#1d1b0a" },
+  sarvena: { bg: "#f0f4f2", text: "#073e2a", button: "#ffffff", buttonText: "#044629" },
   aurora: { bg: "linear-gradient(#17122380, #17122380), radial-gradient(circle at 75% 22%,#ffac38 0%,#ec5d49 30%,#46d1a0 67%,#134754 100%)", text: "#ffffff", button: "#ffffff", buttonText: "#171717" },
 };
 
@@ -209,7 +210,9 @@ export default function PublicProfileClient({
   const products = (profile.products ?? []).filter((product) => product.enabled);
   const name = profile.name || slug;
   const isNemu = slug === "nemu-ai";
-  const linkGroups = isNemu ? groupNemuLinks(enabledLinks) : [{ title: "", links: enabledLinks }];
+  const isSarvena = slug === "sarvenacafe";
+  const rows = isSarvena ? enabledLinks.filter((link) => !socials.includes(link)) : enabledLinks;
+  const linkGroups = isNemu ? groupNemuLinks(enabledLinks) : [{ title: "", links: rows }];
   const themeVariables = {
     background: theme.bg,
     color: theme.text,
@@ -329,7 +332,7 @@ export default function PublicProfileClient({
             >
               {!profile.profileImage && name.slice(0, 2).toUpperCase()}
             </div>
-            <h1 id="profile-name">@{name}</h1>
+            <h1 id="profile-name">{!isSarvena && "@"}{name}</h1>
             {profile.bio && <p className={styles.bio}>{isNemu ? profile.bio.split("🇮🇩").map((part, index) => <Fragment key={index}>{index > 0 && <span className={styles.indonesiaFlag} role="img" aria-label="Bendera Indonesia" />}{part}</Fragment>) : profile.bio}</p>}
             {!isNemu && socials.length > 0 && (
               <nav className={styles.socials} aria-label="Media sosial">
@@ -367,7 +370,7 @@ export default function PublicProfileClient({
                     <span className={styles.label}>
                       {link.featured && <small className={styles.badge}>{link.badge || "Fitur Baru"}</small>}
                       <strong>{link.title || destination || "Buka tautan"}</strong>
-                      {destination && link.title && !link.featured && <small>{destination}</small>}
+                      {!isSarvena && destination && link.title && !link.featured && <small>{destination}</small>}
                     </span>
                     <FiArrowUpRight aria-hidden="true" className={styles.arrow} />
                   </a>

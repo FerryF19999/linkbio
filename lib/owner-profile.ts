@@ -18,6 +18,7 @@ export type OwnerEdit = { name?: unknown; bio?: unknown; links?: unknown; theme?
 /** Themes an owner may pick; ids match the public page's theme styles. */
 export const OWNER_THEMES = [
   { id: "lekker", name: "Lekker" },
+  { id: "sarvena", name: "Sarvena" },
   { id: "classic", name: "Classic" },
   { id: "midnight", name: "Midnight" },
   { id: "sunset", name: "Sunset" },

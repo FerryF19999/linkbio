@@ -1,0 +1,22 @@
+import type { PublicProfile } from "@/app/[slug]/PublicProfileClient";
+
+// The restaurant's NEMU storefront supplies the logo, address and hours.
+const storefront = "https://shop.nemu-ai.com/toko/sarvena-cafe/";
+const order = `${storefront}order`;
+const color = "#044629";
+
+export const sarvenaProfile: PublicProfile = {
+  name: "Sarvena Cafe",
+  theme: "sarvena",
+  bio: "Jl. Arifin Ahmad No. 6 & 7, Pekanbaru\nSetiap hari, 08.00–00.00 WIB",
+  profileImage: "/sarvenacafe/logo.jpg",
+  promo: { title: "Website gratis", url: "https://seller.nemu-ai.com/register?type=restaurant" },
+  links: [
+    { id: 401, title: "Pesan via GoSend", url: order, icon: "delivery", color, enabled: true },
+    { id: 402, title: "Pesan via website", url: storefront, icon: "website", color, enabled: true },
+    { id: 403, title: "Lihat menu", url: order, icon: "menu", color, enabled: true },
+    { id: 404, title: "Buka Google Maps", url: "https://maps.app.goo.gl/387VGbREvosiVpe68?g_st=aw", icon: "map", color, enabled: true },
+    { id: 405, title: "Instagram @sarvenacafe", url: "https://www.instagram.com/sarvenacafe/", icon: "instagram", color, enabled: true },
+    { id: 406, title: "TikTok @sarvenacoffeee", url: "https://www.tiktok.com/@sarvenacoffeee", icon: "tiktok", color, enabled: true },
+  ],
+};
