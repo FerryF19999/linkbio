@@ -13,9 +13,9 @@ function NemuLogo() {
 
 export function PoweredByNemu() {
   return (
-    <span className={styles.attribution}>
+    <a className={styles.attribution} href="https://nemu-ai.com/">
       Powered by{" "}<NemuLogo />
-    </span>
+    </a>
   );
 }
 

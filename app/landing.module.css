@@ -69,9 +69,9 @@
 .questions details[open] summary svg { transform: rotate(45deg); }
 .questions details > p { margin: 0 30px 24px 0; font-size: 14px; line-height: 1.8; color: var(--landing-muted); }
 .footer { max-width: 1180px; margin: 0 auto; display: flex; align-items: center; gap: 24px; padding: 28px 0 38px; border-top: 1px solid #e8e4ed; }
-.footer a { display: flex; align-items: center; gap: 8px; color: #29232f; text-decoration: none; font-size: 16px; min-height: 44px; }
-.footer > span { font-size: 12px; color: #746a80; }
-.footer > span:nth-child(2) { margin-left: auto; }
+.footer > a:first-child { display: flex; align-items: center; gap: 8px; color: #29232f; text-decoration: none; font-size: 16px; min-height: 44px; }
+.footer > :not(:first-child) { font-size: 12px; color: #746a80; }
+.footer > :nth-child(2) { margin-left: auto; }
 @media (hover:hover) { .primary:hover, .lightAction:not(:disabled):hover { background: #4d26c6; } .secondary:hover { color: #704bfd; } }
 @media (max-width: 1240px) { .faq, .footer { margin-inline: 28px; } }
 @media (max-width: 1000px) { .hero { padding-block: 56px; } .heroInner { gap: 30px; } .hero h1 { font-size: 52px; } .heroActions { gap: 18px; } .features .split, .freeAccess .split { gap: 45px; } .faq { gap: 45px; } }
@@ -95,8 +95,8 @@
   .faqIntro > p:last-child { margin-top: 14px; }
   .questions summary { min-height: 76px; font-size: 15px; gap: 16px; }
   .footer { flex-wrap: wrap; margin-inline: 24px; gap: 14px 20px; padding: 25px 0; }
-  .footer > span:nth-child(2) { margin-left: 0; }
-  .footer a { flex-basis: 100%; }
+  .footer > :nth-child(2) { margin-left: 0; }
+  .footer > a:first-child { flex-basis: 100%; }
 }
 @media (max-width: 370px) {
   .hero { padding-inline: 20px; }
