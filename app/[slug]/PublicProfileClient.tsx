@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import BrandLockup from "../BrandLockup";
+import FoodWebsitePromo from "../FoodWebsitePromo";
 import { Fragment, useEffect, useState, type CSSProperties } from "react";
 import type { IconType } from "react-icons";
 import { FaLinkedin } from "react-icons/fa6";
@@ -301,7 +302,7 @@ export default function PublicProfileClient({
   };
 
   return (
-    <main className={styles.shell} data-theme={profile.theme} data-profile={slug} data-preview={preview || undefined} style={themeVariables}>
+    <main className={styles.shell} data-theme={profile.theme} data-profile={slug} data-preview={preview || undefined} data-food-promo={Boolean(profile.promo) || undefined} style={themeVariables}>
       <div className={styles.frame}>
         <header className={styles.masthead}>
           <Link className={styles.brand} href="/">
@@ -407,6 +408,7 @@ export default function PublicProfileClient({
         </div>
         <footer className={styles.footer}>Powered by NEMU</footer>
       </div>
+      {profile.promo && <FoodWebsitePromo key={slug} href={profile.promo.url} slug={slug} preview={preview} />}
     </main>
   );
 }

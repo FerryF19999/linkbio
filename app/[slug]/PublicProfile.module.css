@@ -251,6 +251,7 @@
 }
 
 /* "Website gratis" card beside the avatar, top right of the profile header */
+.shell[data-food-promo] .footer { padding-bottom: calc(150px + env(safe-area-inset-bottom)); }
 .promo {
   position: absolute;
   top: 0;
