@@ -77,3 +77,9 @@ test('compact promo preserves touch targets without an oversized label or icon',
   assert.match(css, /\.action img \{ width: 18px; height: 18px/);
   assert.match(css, /\.close \{[^}]*width: 44px; height: 44px/);
 });
+
+test('narrow promo uses a short label without a redundant arrow', async () => {
+  const component = await source('app/FoodWebsitePromo.tsx');
+  assert.match(component, /<strong>Website gratis<\/strong>/);
+  assert.doesNotMatch(component, /FiArrowUpRight/);
+});

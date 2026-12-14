@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { FiArrowUpRight, FiX } from "react-icons/fi";
+import { FiX } from "react-icons/fi";
 import styles from "./FoodWebsitePromo.module.css";
 
 export default function FoodWebsitePromo({ href, slug, preview = false }: {
@@ -47,8 +47,7 @@ export default function FoodWebsitePromo({ href, slug, preview = false }: {
       <div className={styles.pill}>
         <a className={styles.action} href={href} target="_blank" rel="noopener noreferrer" aria-label="Buat website gratis di NEMU Food">
           <Image src="/favicon.svg" alt="" width={24} height={24} />
-          <strong>Buat website gratis</strong>
-          <FiArrowUpRight aria-hidden="true" />
+          <strong>Website gratis</strong>
         </a>
         <button className={styles.close} type="button" aria-label="Tutup promo website gratis NEMU Food" onClick={dismiss}><FiX aria-hidden="true" /></button>
       </div>

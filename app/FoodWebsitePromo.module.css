@@ -14,7 +14,6 @@
 .action { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 8px 10px; color: #fff; text-decoration: none; border-radius: 999px; background: transparent; cursor: pointer; transition: background-color 150ms ease-out; }
 .action strong { font-size: 13px; font-weight: 650; line-height: 1.4; white-space: nowrap; }
 .action img { width: 18px; height: 18px; flex-shrink: 0; filter: brightness(0) invert(1); }
-.action > svg { width: 14px; height: 14px; flex-shrink: 0; color: #fff; }
 .close { position: relative; display: grid; place-items: center; width: 44px; height: 44px; flex-shrink: 0; border: 0; border-radius: 50%; background: transparent; color: #fff; cursor: pointer; }
 .close::before { content: ""; position: absolute; left: 0; top: 14px; width: 1px; height: 16px; background: rgb(255 255 255 / 30%); }
 .close svg { width: 17px; height: 17px; }
@@ -34,5 +33,5 @@
 .action:active { background: rgb(255 255 255 / 18%); }
 @media (hover:hover) { .pill:hover { animation-play-state: paused; } .action:hover, .close:hover { background: rgb(255 255 255 / 12%); } }
 @media (prefers-reduced-motion: reduce) { .pill { animation: none; } .action { transition: none; } }
-@media (max-width:350px) { .action { gap: 7px; padding-inline: 7px; } .action strong { font-size: 13px; } .action > svg { display: none; } }
+@media (max-width:350px) { .action { padding-inline: 7px; } }
 @media print { .promo { display: none; } }
