@@ -8,10 +8,10 @@ import { trackedProfiles } from "../lib/tracked-profiles.ts";
 
 test("Sarvena keeps separate click targets for delivery, storefront, menu, Maps and socials", () => {
   const links = sarvenaProfile.links.filter((link) => link.enabled);
-  assert.deepEqual(links.map((link) => link.icon), ["delivery", "website", "menu", "map", "instagram", "tiktok"]);
+  assert.deepEqual(links.map((link) => link.icon), ["delivery", "website", "menu", "map", "instagram", "tiktok", "chat", "chat"]);
   assert.equal(new Set(links.map((link) => link.id)).size, links.length);
   const store = "https://shop.nemu-ai.com/toko/sarvena-cafe/";
-  assert.deepEqual(links.map((link) => link.url), [
+  assert.deepEqual(links.slice(0, 6).map((link) => link.url), [
     store + "order?cara=antar", store + "order?cara=antar", "https://linkbio.nemu-ai.com/sarvenacafe/menu",
     "https://maps.app.goo.gl/387VGbREvosiVpe68?g_st=aw",
     "https://www.instagram.com/sarvenacafe/",
@@ -19,6 +19,18 @@ test("Sarvena keeps separate click targets for delivery, storefront, menu, Maps 
   ]);
   assert.ok(existsSync(new URL("../public" + sarvenaProfile.profileImage, import.meta.url)));
   assert.equal(trackedProfiles.filter(({ slug }) => slug === "sarvenacafe").length, 1);
+});
+
+test("Sarvena ends with two independently tracked table reservation chats", () => {
+  const chats = sarvenaProfile.links.slice(-2);
+  assert.deepEqual(chats.map(({ title }) => title), ["Reservasi meja · Admin 1", "Reservasi meja · Admin 2"]);
+  const numbers = ["6288277089424", "6285252858886"];
+  chats.forEach(({ url, enabled }, index) => {
+    const target = new URL(url);
+    assert.ok(enabled);
+    assert.equal(target.origin + target.pathname, "https://wa.me/" + numbers[index]);
+    assert.match(target.searchParams.get("text"), /reservasi meja.*\n\nNama:\nTanggal:\nJam \(WIB\):\nJumlah orang:/);
+  });
 });
 
 test("Sarvena's theme, logo and links survive a save by the owner", () => {

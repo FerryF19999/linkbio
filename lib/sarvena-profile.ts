@@ -5,6 +5,9 @@ export const sarvenaOrder = "https://shop.nemu-ai.com/toko/sarvena-cafe/order";
 export const sarvenaDelivery = `${sarvenaOrder}?cara=antar`;
 export const sarvenaMenu = "https://linkbio.nemu-ai.com/sarvenacafe/menu";
 const color = "#044629";
+const reservationText = encodeURIComponent(
+  "Halo Sarvena Cafe, saya ingin reservasi meja. Apakah masih tersedia?\n\nNama:\nTanggal:\nJam (WIB):\nJumlah orang:",
+);
 
 export const sarvenaProfile: PublicProfile = {
   name: "Sarvena Cafe",
@@ -19,5 +22,7 @@ export const sarvenaProfile: PublicProfile = {
     { id: 404, title: "Buka Google Maps", url: "https://maps.app.goo.gl/387VGbREvosiVpe68?g_st=aw", icon: "map", color, enabled: true },
     { id: 405, title: "Instagram @sarvenacafe", url: "https://www.instagram.com/sarvenacafe/", icon: "instagram", color, enabled: true },
     { id: 406, title: "TikTok @sarvenacoffeee", url: "https://www.tiktok.com/@sarvenacoffeee", icon: "tiktok", color, enabled: true },
+    { id: 407, title: "Reservasi meja · Admin 1", url: `https://wa.me/6288277089424?text=${reservationText}`, icon: "chat", color, enabled: true },
+    { id: 408, title: "Reservasi meja · Admin 2", url: `https://wa.me/6285252858886?text=${reservationText}`, icon: "chat", color, enabled: true },
   ],
 };
