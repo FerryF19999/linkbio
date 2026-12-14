@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { FiArrowRight, FiArrowUpRight } from "react-icons/fi";
+import BrandLockup from "./BrandLockup";
 import styles from "./ProfileShowcase.module.css";
 
 const profiles = [
@@ -19,7 +20,7 @@ export default function ProfileShowcase() {
             <span className={styles.logo}><Image src={profile.logo} width={42} height={42} alt="" /></span>
             <strong>{profile.name}</strong><span className={styles.description}>{profile.description}</span>
             <div className={styles.sampleLinks} aria-hidden="true">{profile.links.map((label) => <span key={label}>{label}<FiArrowUpRight /></span>)}</div>
-            <span className={styles.previewFooter}>NEMU Link Bio</span>
+            <span className={styles.previewFooter}><BrandLockup size="mini" inheritColor /></span>
           </div>
           <div className={styles.caption}><span>{profile.href}</span><FiArrowRight aria-hidden="true" /></div>
         </Link>)}

@@ -17,8 +17,8 @@
 .close { position: relative; display: grid; place-items: center; width: 44px; height: 44px; flex-shrink: 0; border: 0; border-radius: 50%; background: transparent; color: #fff; cursor: pointer; }
 .close::before { content: ""; position: absolute; left: 0; top: 14px; width: 1px; height: 16px; background: rgb(255 255 255 / 30%); }
 .close svg { width: 17px; height: 17px; }
-.promo p { margin: 0; font-size: 11px; line-height: 1.5; text-align: center; color: #655675; }
-.promo p strong { font-weight: 650; color: #5932ba; }
+.promo p { display: flex; align-items: center; justify-content: center; gap: 5px; margin: 0; font-size: 11px; line-height: 1.5; text-align: center; color: #655675; }
+.foodLogo { flex-shrink: 0; height: auto; }
 .promo :is(a,button):focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
 .promo[data-preview] { position: sticky; margin-top: -130px; }
 /* Repeating floating capsule, with a smaller settling lift between cycles. */

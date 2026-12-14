@@ -51,7 +51,10 @@ export default function FoodWebsitePromo({ href, slug, preview = false }: {
         </a>
         <button className={styles.close} type="button" aria-label="Tutup promo website gratis NEMU Food" onClick={dismiss}><FiX aria-hidden="true" /></button>
       </div>
-      <p>Untuk restomu, dari <strong>NEMU Food</strong></p>
+      <p>
+        Untuk restomu, dari{" "}
+        <Image className={styles.foodLogo} src="/nemu-food-logo.png" alt="NEMU Food" width={100} height={15} />
+      </p>
     </aside>
   );
 }

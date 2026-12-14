@@ -14,6 +14,13 @@ test('food promotion uses the configured destination with separate link and dism
   assert.match(component, /if \(dismissed\) return null/);
 });
 
+test('the attribution pairs the caption with the full NEMU Food logo', async () => {
+  const component = await source('app/FoodWebsitePromo.tsx');
+  assert.match(component, /Untuk restomu, dari[^<]*<Image [^>]*src="\/nemu-food-logo\.png" alt="NEMU Food"/);
+  const logo = await readFile(new URL('../public/nemu-food-logo.png', import.meta.url));
+  assert.equal(logo.toString('ascii', 1, 4), 'PNG');
+});
+
 test('dismissal is scoped to the profile session and safe without browser storage', async () => {
   const component = await source('app/FoodWebsitePromo.tsx');
   assert.match(component, /nemu-food-promo-dismissed:\$\{slug\}/);

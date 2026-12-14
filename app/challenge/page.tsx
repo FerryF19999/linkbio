@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import BrandLockup from "../BrandLockup";
 import ChallengeForm from "./ChallengeForm";
 
 export const metadata: Metadata = {
@@ -28,7 +29,7 @@ export default function ChallengePage() {
     <main className="challenge-page">
       <header className="challenge-header">
         <Link href="/nemu-ai" className="challenge-brand" aria-label="Kembali ke NEMU AI">
-          <span>✦</span><strong>nemu.ai</strong>
+          <BrandLockup />
         </Link>
         <a href="#daftar">Daftar sekarang</a>
       </header>
@@ -65,7 +66,7 @@ export default function ChallengePage() {
       </section>
 
       <footer className="challenge-footer">
-        <span>✦ nemu.ai</span>
+        <BrandLockup size="compact" />
         <p>Buatan Indonesia 🇮🇩 · Powered by NEMU</p>
         <Link href="/nemu-ai">Kembali ke NEMU Link Bio</Link>
       </footer>
