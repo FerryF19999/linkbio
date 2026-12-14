@@ -19,6 +19,19 @@ test('primary brand placements share one lockup implementation', async () => {
   }
 });
 
+test('BossLekker pairs the mascot with the NEMU Food lettering in its public header and preview', async () => {
+  const profile = await readFile(new URL('../app/[slug]/PublicProfileClient.tsx', import.meta.url), 'utf8');
+  const lockup = await readFile(new URL('../app/BrandLockup.tsx', import.meta.url), 'utf8');
+  const wordmark = await readFile(new URL('../app/NemuWordmark.tsx', import.meta.url), 'utf8');
+  const mascot = await readFile(new URL('../public/nemu-mascot.webp', import.meta.url));
+  assert.match(profile, /<BrandLockup [^>]*food=\{slug === "bosslekker"\}/);
+  assert.match(lockup, /food = false/);
+  assert.match(lockup, /src="\/nemu-mascot\.webp" alt=""/);
+  assert.match(lockup, /<NemuWordmark /);
+  assert.match(wordmark, /fill="currentColor" role="img" aria-label="NEMU"/);
+  assert.equal(mascot.toString('ascii', 8, 12), 'WEBP');
+});
+
 test('visible attribution uses Powered by NEMU without renaming the product', async () => {
   for (const file of ['app/HeroShowcase.tsx', 'app/challenge/page.tsx', 'app/page.tsx', 'app/[slug]/PublicProfileClient.tsx']) {
     const source = await readFile(new URL('../' + file, import.meta.url), 'utf8');

@@ -12,6 +12,8 @@
   line-height: 1;
 }
 .lockup > .mark { width: var(--brand-mark); height: var(--brand-mark); flex-shrink: 0; }
+.lockup > .mascot { width: calc(var(--brand-mark) + 12px); height: auto; flex-shrink: 0; }
+.lockup > .foodWordmark { width: calc(var(--brand-name) * 3.25); height: auto; flex-shrink: 0; }
 .lockup > .wordmark { font-size: var(--brand-name); font-weight: 780; letter-spacing: -.04em; color: #252030; }
 .lockup > .descriptor { display: inline-flex; align-items: center; min-height: 1.5em; border-left: 1px solid #dcd8e2; margin-left: 4px; padding-left: var(--brand-divider-gap); font-size: var(--brand-label); font-weight: 400; letter-spacing: 0; color: #66606f; }
 .lockup[data-size="compact"] { --brand-mark: 28px; --brand-name: 21px; --brand-label: 13px; --brand-gap: 6px; --brand-divider-gap: 10px; }

@@ -306,7 +306,7 @@ export default function PublicProfileClient({
       <div className={styles.frame}>
         <header className={styles.masthead}>
           <Link className={styles.brand} href="/">
-            <BrandLockup size="compact" inheritColor />
+            <BrandLockup size="compact" inheritColor food={slug === "bosslekker"} />
           </Link>
           <button className={styles.share} type="button" onClick={share}>
             {shareState === "copied" ? <FiCheck aria-hidden="true" /> : <FiShare2 aria-hidden="true" />}
