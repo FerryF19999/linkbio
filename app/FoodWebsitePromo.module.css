@@ -4,21 +4,21 @@
   z-index: 30;
   display: grid;
   justify-items: center;
-  gap: 10px;
+  gap: 8px;
   padding: 32px max(16px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
   background: linear-gradient(to bottom, transparent, rgb(248 246 255 / 96%) 60%);
   color: #30243f;
   pointer-events: none;
 }
-.pill { display: flex; align-items: center; max-width: 100%; padding: 4px; border-radius: 999px; background: #5d33df; box-shadow: 0 6px 18px rgb(35 17 70 / 22%); pointer-events: auto; }
-.action { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 10px 14px; color: #fff; text-decoration: none; border-radius: 999px; background: transparent; cursor: pointer; transition: background-color 150ms ease-out; }
-.action strong { font-size: 15px; font-weight: 650; line-height: 1.4; white-space: nowrap; }
-.action img { width: 22px; height: 22px; flex-shrink: 0; filter: brightness(0) invert(1); }
-.action > svg { width: 17px; height: 17px; flex-shrink: 0; color: #fff; }
+.pill { display: flex; align-items: center; max-width: 100%; padding: 2px; border-radius: 999px; background: #5d33df; box-shadow: 0 4px 12px rgb(35 17 70 / 18%); pointer-events: auto; }
+.action { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 8px 10px; color: #fff; text-decoration: none; border-radius: 999px; background: transparent; cursor: pointer; transition: background-color 150ms ease-out; }
+.action strong { font-size: 13px; font-weight: 650; line-height: 1.4; white-space: nowrap; }
+.action img { width: 18px; height: 18px; flex-shrink: 0; filter: brightness(0) invert(1); }
+.action > svg { width: 14px; height: 14px; flex-shrink: 0; color: #fff; }
 .close { position: relative; display: grid; place-items: center; width: 44px; height: 44px; flex-shrink: 0; border: 0; border-radius: 50%; background: transparent; color: #fff; cursor: pointer; }
-.close::before { content: ""; position: absolute; left: 0; top: 12px; width: 1px; height: 20px; background: rgb(255 255 255 / 30%); }
-.close svg { width: 19px; height: 19px; }
-.promo p { margin: 0; font-size: 12px; line-height: 1.5; text-align: center; color: #655675; }
+.close::before { content: ""; position: absolute; left: 0; top: 14px; width: 1px; height: 16px; background: rgb(255 255 255 / 30%); }
+.close svg { width: 17px; height: 17px; }
+.promo p { margin: 0; font-size: 11px; line-height: 1.5; text-align: center; color: #655675; }
 .promo p strong { font-weight: 650; color: #5932ba; }
 .promo :is(a,button):focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
 .promo[data-preview] { position: sticky; margin-top: -130px; }

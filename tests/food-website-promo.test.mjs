@@ -68,3 +68,12 @@ test('promo uses a single high-contrast branded capsule instead of nested pale p
   };
   assert.ok((1.05 / (luminance('5d33df') + 0.05)) >= 4.5);
 });
+
+test('compact promo preserves touch targets without an oversized label or icon', async () => {
+  const css = await source('app/FoodWebsitePromo.module.css');
+  assert.match(css, /\.pill \{[^}]*padding: 2px/);
+  assert.match(css, /\.action \{[^}]*min-height: 44px/);
+  assert.match(css, /\.action strong \{ font-size: 13px/);
+  assert.match(css, /\.action img \{ width: 18px; height: 18px/);
+  assert.match(css, /\.close \{[^}]*width: 44px; height: 44px/);
+});
