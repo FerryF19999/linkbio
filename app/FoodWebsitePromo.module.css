@@ -11,7 +11,7 @@
   pointer-events: none;
 }
 .pill { display: flex; align-items: center; max-width: 100%; padding: 5px 6px 5px 8px; border-radius: 999px; background: #fff; box-shadow: 0 6px 24px rgb(42 24 73 / 16%); pointer-events: auto; }
-.action { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 8px 10px; color: #30243f; text-decoration: none; border-radius: 999px; }
+.action { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 8px 10px; color: #30243f; text-decoration: none; border-radius: 999px; background: #f5f0ff; cursor: pointer; transition: background-color 150ms ease-out; }
 .action strong { font-size: 14px; font-weight: 650; line-height: 1.4; }
 .action img { width: 24px; height: 24px; flex-shrink: 0; }
 .action > svg { width: 16px; height: 16px; flex-shrink: 0; color: #704bfd; }
@@ -21,6 +21,12 @@
 .promo p strong { font-weight: 650; color: #5932ba; }
 .promo :is(a,button):focus-visible { outline: 3px solid #704bfd; outline-offset: 3px; }
 .promo[data-preview] { position: sticky; margin-top: -130px; }
-@media (hover:hover) { .action:hover { background: #f5f1ff; } .close:hover { background: #f1edf7; color: #382448; } }
+/* A short invitation, not an endlessly moving click target (4.4s total). */
+@keyframes promoNudge { 0%, 100% { transform: translateY(0); } 40%, 60% { transform: translateY(-3px); } }
+@media (prefers-reduced-motion: no-preference) { .action { animation: promoNudge 2.2s ease-in-out 2; } }
+.pill:focus-within .action, .action:active { animation: none; transform: none; }
+.action:active { background: #e9dfff; }
+@media (hover:hover) { .pill:hover .action { animation: none; transform: none; } .action:hover { background: #e9dfff; } .close:hover { background: #f1edf7; color: #382448; } }
+@media (prefers-reduced-motion: reduce) { .action { animation: none; transition: none; } }
 @media (max-width:350px) { .action { gap: 7px; padding-inline: 7px; } .action strong { font-size: 13px; } .action > svg { display: none; } }
 @media print { .promo { display: none; } }

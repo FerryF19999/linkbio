@@ -34,3 +34,20 @@ test('only configured profiles display the floating promo, with space below the 
   assert.match(promoCss, /pointer-events: none/);
   assert.match(promoCss, /pointer-events: auto/);
 });
+
+test('the duplicate side card is removed while the floating banner remains', async () => {
+  const profile = await source('app/[slug]/PublicProfileClient.tsx');
+  const css = await source('app/[slug]/PublicProfile.module.css');
+  assert.doesNotMatch(profile, /styles\.promo(?:Mark|Brand)?\b/);
+  assert.doesNotMatch(css, /\.promoMark|\.promoBrand/);
+  assert.match(profile, /profile.promo && <FoodWebsitePromo/);
+});
+
+test('clickable action has bounded motion, pauses for targeting and respects reduced motion', async () => {
+  const css = await source('app/FoodWebsitePromo.module.css');
+  assert.match(css, /animation: promoNudge 2\.2s ease-in-out 2/);
+  assert.match(css, /prefers-reduced-motion: reduce/);
+  assert.match(css, /\.pill:focus-within \.action/);
+  assert.match(css, /\.pill:hover \.action \{ animation: none/);
+  assert.doesNotMatch(css, /infinite/);
+});

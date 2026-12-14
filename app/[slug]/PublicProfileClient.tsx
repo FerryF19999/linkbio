@@ -59,7 +59,7 @@ export type PublicProfile = {
   profileImage?: string;
   products?: PublicProduct[];
   emailCapture?: boolean;
-  /** Small card pinned to the page edge while scrolling. */
+  /** Dismissible website promotion at the bottom of the public profile. */
   promo?: { title: string; url: string };
 };
 
@@ -321,23 +321,6 @@ export default function PublicProfileClient({
         )}
         <div className={styles.layout}>
           <section aria-labelledby="profile-name" className={styles.identity}>
-            {profile.promo && (
-              <a
-                className={styles.promo}
-                href={profile.promo.url}
-                target="_blank"
-                rel="noreferrer"
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img className={styles.promoMark} src="/favicon.svg" alt="" width={22} height={22} />
-                <strong>{profile.promo.title}</strong>
-                <span className={styles.promoBrand}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/favicon.svg" alt="" width={10} height={10} />
-                  nemu <em>food</em>
-                </span>
-              </a>
-            )}
             {isNemu && <span className={styles.identityLabel}>KENALI NEMU LEBIH DEKAT</span>}
             <div
               aria-hidden="true"
