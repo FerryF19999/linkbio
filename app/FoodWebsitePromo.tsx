@@ -11,7 +11,15 @@ export default function FoodWebsitePromo({ href, slug, preview = false }: {
   preview?: boolean;
 }) {
   const [dismissed, setDismissed] = useState(false);
+  const [motionPaused, setMotionPaused] = useState(false);
   const sessionKey = `nemu-food-promo-dismissed:${slug}`;
+
+  useEffect(() => {
+    const syncVisibility = () => setMotionPaused(document.visibilityState !== "visible");
+    syncVisibility();
+    document.addEventListener("visibilitychange", syncVisibility);
+    return () => document.removeEventListener("visibilitychange", syncVisibility);
+  }, []);
 
   useEffect(() => {
     if (preview) return;
@@ -35,7 +43,7 @@ export default function FoodWebsitePromo({ href, slug, preview = false }: {
   if (dismissed) return null;
 
   return (
-    <aside className={styles.promo} data-preview={preview || undefined} aria-label="Website gratis NEMU Food">
+    <aside className={styles.promo} data-preview={preview || undefined} data-motion-paused={motionPaused || undefined} aria-label="Website gratis NEMU Food">
       <div className={styles.pill}>
         <a className={styles.action} href={href} target="_blank" rel="noopener noreferrer" aria-label="Buat website gratis di NEMU Food">
           <Image src="/favicon.svg" alt="" width={24} height={24} />

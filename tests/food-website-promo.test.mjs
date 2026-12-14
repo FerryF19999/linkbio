@@ -43,11 +43,14 @@ test('the duplicate side card is removed while the floating banner remains', asy
   assert.match(profile, /profile.promo && <FoodWebsitePromo/);
 });
 
-test('clickable action has bounded motion, pauses for targeting and respects reduced motion', async () => {
+test('floating capsule repeats every four seconds and pauses for targeting and reduced motion', async () => {
   const css = await source('app/FoodWebsitePromo.module.css');
-  assert.match(css, /animation: promoNudge 2\.2s ease-in-out 2/);
+  const component = await source('app/FoodWebsitePromo.tsx');
+  assert.match(css, /\.pill \{ animation: promoFloat 4s ease-in-out infinite/);
   assert.match(css, /prefers-reduced-motion: reduce/);
-  assert.match(css, /\.pill:focus-within \.action/);
-  assert.match(css, /\.pill:hover \.action \{ animation: none/);
-  assert.doesNotMatch(css, /infinite/);
+  assert.match(css, /\.pill:focus-within, \.pill:active/);
+  assert.match(css, /\.pill:hover \{ animation-play-state: paused/);
+  assert.match(css, /\.promo\[data-motion-paused\] \.pill/);
+  assert.match(component, /document.addEventListener\("visibilitychange", syncVisibility\)/);
+  assert.match(component, /document.removeEventListener\("visibilitychange", syncVisibility\)/);
 });

@@ -21,12 +21,17 @@
 .promo p strong { font-weight: 650; color: #5932ba; }
 .promo :is(a,button):focus-visible { outline: 3px solid #704bfd; outline-offset: 3px; }
 .promo[data-preview] { position: sticky; margin-top: -130px; }
-/* A short invitation, not an endlessly moving click target (4.4s total). */
-@keyframes promoNudge { 0%, 100% { transform: translateY(0); } 40%, 60% { transform: translateY(-3px); } }
-@media (prefers-reduced-motion: no-preference) { .action { animation: promoNudge 2.2s ease-in-out 2; } }
-.pill:focus-within .action, .action:active { animation: none; transform: none; }
+/* Repeating floating capsule, with a smaller settling lift between cycles. */
+@keyframes promoFloat {
+  0%, 50%, 100% { transform: translateY(0); }
+  15% { transform: translateY(-6px); animation-timing-function: ease-in-out; }
+  30% { transform: translateY(0); }
+  40% { transform: translateY(-2px); }
+}
+@media (prefers-reduced-motion: no-preference) { .pill { animation: promoFloat 4s ease-in-out infinite; } }
+.pill:focus-within, .pill:active, .promo[data-motion-paused] .pill { animation-play-state: paused; }
 .action:active { background: #e9dfff; }
-@media (hover:hover) { .pill:hover .action { animation: none; transform: none; } .action:hover { background: #e9dfff; } .close:hover { background: #f1edf7; color: #382448; } }
-@media (prefers-reduced-motion: reduce) { .action { animation: none; transition: none; } }
+@media (hover:hover) { .pill:hover { animation-play-state: paused; } .action:hover { background: #e9dfff; } .close:hover { background: #f1edf7; color: #382448; } }
+@media (prefers-reduced-motion: reduce) { .pill { animation: none; } .action { transition: none; } }
 @media (max-width:350px) { .action { gap: 7px; padding-inline: 7px; } .action strong { font-size: 13px; } .action > svg { display: none; } }
 @media print { .promo { display: none; } }
