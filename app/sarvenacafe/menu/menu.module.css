@@ -1,0 +1,57 @@
+.menu {
+  --green: #044629;
+  --rule: #d4e0da;
+  min-height: 100svh;
+  padding: env(safe-area-inset-top) max(16px, calc((100vw - 640px) / 2)) max(40px, env(safe-area-inset-bottom));
+  background: #f0f4f2;
+  color: #073e2a;
+}
+.menu a { color: inherit; text-decoration: none; }
+.menu a:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+.menu svg { flex: none; width: 18px; height: 18px; }
+.header, .header a, .order, .nav, .nav a, .item { display: flex; align-items: center; }
+.header { gap: 8px; padding-block: 12px; }
+.header > a:first-child { width: 44px; height: 44px; justify-content: center; margin-left: -12px; }
+.header h1 { font-size: clamp(18px, 5vw, 25px); line-height: 1.2; font-weight: 700; letter-spacing: -.03em; }
+.menu .order {
+  min-height: 44px;
+  width: fit-content;
+  gap: 5px;
+  padding: 8px 14px;
+  border-radius: 99px;
+  background: var(--green);
+  color: #fbfbe6;
+  font-size: 14px;
+  font-weight: 600;
+}
+.header .order { margin-left: auto; }
+.nav {
+  position: sticky;
+  top: 0;
+  gap: clamp(12px, 4vw, 28px);
+  flex-wrap: wrap;
+  background: #f0f4f2;
+  border-bottom: 1px solid var(--rule);
+}
+.nav a { min-height: 44px; font-size: 13px; font-weight: 600; }
+.menu section { scroll-margin-top: 48px; padding-top: 23px; }
+.menu h2 { font-size: 21px; font-weight: 650; letter-spacing: -.02em; }
+.menu li + li { border-top: 1px solid var(--rule); }
+.item { gap: clamp(10px, 3vw, 18px); padding-block: 16px; }
+.item img { flex: none; width: clamp(74px, 21vw, 96px); aspect-ratio: 1; object-fit: cover; border-radius: 14px; }
+.item div { overflow-wrap: anywhere; }
+.item h3, .item strong { font-weight: 650; font-size: 15px; line-height: 1.35; }
+.item p { font-size: 13px; line-height: 1.45; margin-top: 4px; color: #496356; }
+.item strong { display: block; margin-top: 6px; font-variant-numeric: tabular-nums; }
+.item svg { margin-left: auto; }
+.fallback { display: grid; justify-items: center; gap: 18px; text-align: center; padding-block: 15vh; }
+@media (hover: hover) {
+  .item:hover h3, .nav a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .order:hover { background: #09633b; }
+}
+@media (max-width: 355px) {
+  .header { gap: 2px; }
+  .header .order { padding-inline: 10px; }
+  .nav { position: static; }
+  .menu section { scroll-margin-top: 0; }
+}
