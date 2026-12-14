@@ -277,12 +277,6 @@
 .shell[data-profile="sarvenacafe"] .media { width: 30px; background-color: transparent; }
 .shell[data-theme="sarvena"] .row:first-child { background: #044629; color: #fbfbe6; }
 
-/* Keep the promotion in the page flow when a fixed banner would cover Maps. */
-@media (max-height: 820px) {
-  .shell[data-profile="sarvenacafe"] .frame { min-height: auto; }
-  .shell[data-profile="sarvenacafe"] .footer { padding-block: 10px; }
-  .shell[data-profile="sarvenacafe"] > aside { position: static; margin-top: 0; padding-top: 18px; }
-}
 @media (max-height: 660px) {
   .shell[data-profile="sarvenacafe"] .layout { padding-block: 12px 16px; gap: 12px; }
   .shell[data-profile="sarvenacafe"] .avatar { width: 64px; }

@@ -42,6 +42,14 @@ test('only configured profiles display the floating promo, with space below the 
   assert.match(promoCss, /pointer-events: auto/);
 });
 
+test('Sarvena uses the same bottom-fixed promo as Boss Lekker even on short screens', async () => {
+  const css = await source('app/[slug]/PublicProfile.module.css');
+  const promo = await source('app/FoodWebsitePromo.module.css');
+  assert.match(promo, /\.promo\s*\{[^}]*position:\s*fixed;[^}]*inset:\s*auto 0 0;/);
+  assert.doesNotMatch(css, /\[data-profile="sarvenacafe"\][^{]*aside\s*\{[^}]*position:/);
+  assert.doesNotMatch(css, /\[data-profile="sarvenacafe"\][^{]*\.footer\s*\{[^}]*padding-(?:block|bottom):/);
+});
+
 test('the duplicate side card is removed while the floating banner remains', async () => {
   const profile = await source('app/[slug]/PublicProfileClient.tsx');
   const css = await source('app/[slug]/PublicProfile.module.css');
