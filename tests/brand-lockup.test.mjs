@@ -31,10 +31,13 @@ test('all public profiles use the same accessible NEMU lettering in their theme 
   assert.match(wordmark, /fill="currentColor" role="img" aria-label="NEMU"/);
 });
 
-test('visible attribution uses Powered by NEMU without renaming the product', async () => {
+test('Powered by uses the same accessible NEMU logo without a product descriptor', async () => {
+  const brand = await readFile(new URL('../app/BrandLockup.tsx', import.meta.url), 'utf8');
+  assert.match(brand, /Powered by[^<]*<NemuLogo \/>\s*<\/span>/);
+  assert.match(brand, /<NemuLogo \/>[^<]*<span className=\{styles.descriptor\}>Link Bio/);
   for (const file of ['app/HeroShowcase.tsx', 'app/challenge/page.tsx', 'app/page.tsx', 'app/[slug]/PublicProfileClient.tsx']) {
     const source = await readFile(new URL('../' + file, import.meta.url), 'utf8');
-    assert.match(source, /Powered by NEMU/);
-    assert.doesNotMatch(source, /Powered by NEMU AI/);
+    assert.match(source, /<PoweredByNemu \/>/, file);
+    assert.doesNotMatch(source, /Powered by NEMU/, file);
   }
 });

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import BrandLockup from "../BrandLockup";
+import BrandLockup, { PoweredByNemu } from "../BrandLockup";
 import FoodWebsitePromo from "../FoodWebsitePromo";
 import { Fragment, useEffect, useState, type CSSProperties } from "react";
 import type { IconType } from "react-icons";
@@ -389,7 +389,7 @@ export default function PublicProfileClient({
             )}
           </div>
         </div>
-        <footer className={styles.footer}>Powered by NEMU</footer>
+        <footer className={styles.footer}><PoweredByNemu /></footer>
       </div>
       {profile.promo && <FoodWebsitePromo key={slug} href={profile.promo.url} slug={slug} preview={preview} />}
     </main>

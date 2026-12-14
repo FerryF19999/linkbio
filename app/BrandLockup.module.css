@@ -4,6 +4,16 @@
   --brand-label: 17px;
   --brand-gap: 8px;
   --brand-divider-gap: 14px;
+}
+.attribution {
+  --brand-mark: 1.67em;
+  --brand-wordmark: 4.17em;
+  --brand-gap: .33em;
+  vertical-align: middle;
+}
+.attribution > .mark { margin-left: .25em; }
+.attribution > .wordmark { color: var(--profile-ink, #24282b); }
+.lockup, .attribution {
   display: inline-flex;
   align-items: center;
   flex-shrink: 0;
@@ -11,8 +21,8 @@
   white-space: nowrap;
   line-height: 1;
 }
-.lockup > .mark { width: var(--brand-mark); height: var(--brand-mark); flex-shrink: 0; }
-.lockup > .wordmark { width: var(--brand-wordmark); height: auto; flex-shrink: 0; color: #24282b; }
+.mark { width: var(--brand-mark); height: var(--brand-mark); flex-shrink: 0; }
+.wordmark { width: var(--brand-wordmark); height: auto; flex-shrink: 0; color: #24282b; }
 .lockup > .descriptor { display: inline-flex; align-items: center; min-height: 1.5em; border-left: 1px solid #dcd8e2; margin-left: 4px; padding-left: var(--brand-divider-gap); font-size: var(--brand-label); font-weight: 400; letter-spacing: 0; color: #66606f; }
 .lockup[data-size="compact"] { --brand-mark: 28px; --brand-wordmark: 68px; --brand-label: 13px; --brand-gap: 6px; --brand-divider-gap: 10px; }
 .lockup[data-size="mini"] { --brand-mark: 16px; --brand-wordmark: 39px; --brand-label: 9px; --brand-gap: 4px; --brand-divider-gap: 6px; }

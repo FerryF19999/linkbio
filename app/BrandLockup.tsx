@@ -2,6 +2,23 @@ import Image from "next/image";
 import NemuWordmark from "./NemuWordmark";
 import styles from "./BrandLockup.module.css";
 
+function NemuLogo() {
+  return (
+    <>
+      <Image className={styles.mark} src="/favicon.svg" alt="" width={36} height={36} />
+      <NemuWordmark className={styles.wordmark} />
+    </>
+  );
+}
+
+export function PoweredByNemu() {
+  return (
+    <span className={styles.attribution}>
+      Powered by{" "}<NemuLogo />
+    </span>
+  );
+}
+
 export default function BrandLockup({
   size = "default",
   inheritColor = false,
@@ -11,8 +28,7 @@ export default function BrandLockup({
 }) {
   return (
     <span className={styles.lockup} data-size={size} data-inherit-color={inheritColor || undefined}>
-      <Image className={styles.mark} src="/favicon.svg" alt="" width={36} height={36} />
-      <NemuWordmark className={styles.wordmark} />{" "}
+      <NemuLogo />{" "}
       <span className={styles.descriptor}>Link Bio</span>
     </span>
   );
