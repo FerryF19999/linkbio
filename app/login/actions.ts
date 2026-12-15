@@ -2,11 +2,10 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { adminEmail, getNemuUser } from "../auth";
+import { dashboardLogin, getNemuUser } from "../auth";
 import { rateLimit } from "@/lib/api-guard";
-import { ownedProfileSlug } from "@/lib/profile-owners";
 import { clearSupabaseSessionCookies, createSupabaseServerClient } from "@/lib/supabase/server";
-import { loginErrorMessage } from "@/lib/auth-errors";
+import { AuthServiceUnavailableError, loginErrorMessage } from "@/lib/auth-errors";
 
 export type LoginState = { error: string; email?: string };
 
@@ -14,15 +13,14 @@ export async function signIn(_previousState: LoginState, formData: FormData): Pr
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
 
-  const admin = adminEmail();
-  if (!(admin && email === admin) && !ownedProfileSlug(email)) {
-    return { error: "Email ini belum punya akses ke dashboard.", email };
-  }
+  if (email.length > 254) return { error: "Masukkan alamat email yang valid.", email: "" };
   if (password.length < 8) {
     return { error: "Masukkan kata sandi minimal 8 karakter.", email };
   }
 
   try {
+    const allowed = await dashboardLogin(email);
+    if (!allowed) return { error: loginErrorMessage({ code: "invalid_credentials" }), email };
     // A fresh login must not inherit a broken/expired refresh token.
     await clearSupabaseSessionCookies();
     const supabase = await createSupabaseServerClient({ requireCookieWrite: true });
@@ -32,7 +30,12 @@ export async function signIn(_previousState: LoginState, formData: FormData): Pr
     });
     if (error) return { error: loginErrorMessage(error), email };
     if (!data.session) return { error: "Sesi login belum terbentuk. Coba lagi.", email };
-  } catch {
+    if (data.user?.email?.toLowerCase() !== email || (allowed.role === "owner" && allowed.userId !== data.user.id)) {
+      await supabase.auth.signOut({ scope: "local" });
+      return { error: "Akses akun berubah. Silakan masuk kembali.", email };
+    }
+  } catch (error) {
+    if (error instanceof AuthServiceUnavailableError) return { error: error.message, email };
     return { error: "Tidak dapat menyimpan sesi login. Klik “Bersihkan sesi lama” di bawah, lalu coba lagi.", email };
   }
 
@@ -46,11 +49,6 @@ export async function resetLoginSession() {
 }
 
 export type ResetRequestState = { status: "idle" | "sent" | "error"; message: string; email?: string };
-
-function hasDashboardAccess(email: string) {
-  const admin = adminEmail();
-  return Boolean(admin && email === admin) || Boolean(ownedProfileSlug(email));
-}
 
 /**
  * Sends a password reset email. The answer is the same whether or not the
@@ -72,9 +70,8 @@ export async function requestPasswordReset(_previous: ResetRequestState, formDat
     status: "sent",
     message: "Kalau email ini terdaftar, tautan untuk membuat kata sandi baru sudah kami kirim. Cek kotak masuk atau folder spam.",
   };
-  if (!hasDashboardAccess(email)) return sent;
-
   try {
+    if (!(await dashboardLogin(email))) return sent;
     const host = requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host") ?? "linkbio.nemu-ai.com";
     const protocol = requestHeaders.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
     const supabase = await createSupabaseServerClient({ requireCookieWrite: true });

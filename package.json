@@ -13,7 +13,8 @@
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
     "db:migrate": "node --env-file=.env.local scripts/migrate.mjs",
     "admin:provision": "node --env-file=.env.local scripts/provision-admin.mjs",
-    "owner:provision": "node --env-file=.env.local scripts/provision-owner.mjs"
+    "owner:bind": "node --experimental-strip-types --env-file=.env.local scripts/bind-profile-owners.mjs",
+    "owner:provision": "node --experimental-strip-types --env-file=.env.local scripts/provision-owner.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.3",

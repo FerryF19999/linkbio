@@ -1,6 +1,6 @@
 /**
- * Who may edit which public profile, read from the PROFILE_OWNERS environment
- * variable so that owners' emails never live in this public repository.
+ * Bootstrap addresses for provisioning. After binding, only the slug is
+ * used as an enable/disable switch; email is never proof of ownership.
  *
  * Format: "slug=email,slug=email", for example "bosslekker=owner@example.com".
  * One email owns at most one profile; the first entry for an email wins.
@@ -15,8 +15,8 @@ export function parseProfileOwners(value: string | undefined) {
   return owners;
 }
 
-/** The profile slug this email may edit, or null. */
-export function ownedProfileSlug(email: string | null | undefined) {
-  if (!email) return null;
-  return parseProfileOwners(process.env.PROFILE_OWNERS).get(email.trim().toLowerCase()) ?? null;
+export function enabledOwnerSlug(slug: string | undefined, config = process.env.PROFILE_OWNERS) {
+  if (!slug) return null;
+  const enabled = new Set(parseProfileOwners(config).values());
+  return enabled.has(slug) ? slug : null;
 }

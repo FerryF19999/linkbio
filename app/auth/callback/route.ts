@@ -7,11 +7,18 @@ export async function GET(request: Request) {
   // Only same-site paths, never "//other-host" or full URLs.
   const nextParam = url.searchParams.get("next") ?? "";
   const next = /^\/(?!\/)[\w\-/]*$/.test(nextParam) ? nextParam : "/app";
+  const account = /^\/[a-z0-9_-]+\/dashboard$/.test(next);
 
   if (code) {
     const supabase = await createSupabaseServerClient();
     const { error } = await supabase.auth.exchangeCodeForSession(code);
-    if (!error) return NextResponse.redirect(new URL(next, request.url));
+    if (!error) return NextResponse.redirect(new URL(account ? `${next}?tab=account` : next, request.url));
+  }
+
+  // Dual confirmation may return without a session code after the first link.
+  // Show the actual signed-in account state, never infer success from a URL.
+  if (account) {
+    return NextResponse.redirect(new URL(`${next}?tab=account`, request.url));
   }
 
   return NextResponse.redirect(

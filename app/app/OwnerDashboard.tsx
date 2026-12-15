@@ -10,6 +10,7 @@ import QRCode from "react-qr-code";
 import PublicProfileClient, { themeStyles, type PublicLink, type PublicProfile } from "../[slug]/PublicProfileClient";
 import { iconForUrl, OWNER_THEMES } from "@/lib/owner-profile";
 import { changePassword, type PasswordState } from "./actions";
+import OwnerEmailForm from "./OwnerEmailForm";
 import OwnerAnalytics from "./OwnerAnalytics";
 import editor from "./Editor.module.css";
 import styles from "./OwnerDashboard.module.css";
@@ -24,7 +25,7 @@ const sections: Array<{ id: Section; label: string; description: string; Icon: C
   { id: "design", label: "Tampilan", description: "Pilih tampilan yang sesuai dengan brand kamu.", Icon: FiSliders },
   { id: "analytics", label: "Analytics", description: "Pengunjung dan klik halamanmu.", Icon: FiBarChart2 },
   { id: "qr", label: "Kode QR", description: "Bawa halamanmu ke meja, kemasan, atau kartu nama.", Icon: FiGrid },
-  { id: "account", label: "Akun", description: "Ganti kata sandi akunmu.", Icon: FiLock },
+  { id: "account", label: "Akun", description: "Kelola akses ke dashboard.", Icon: FiLock },
 ];
 
 // Background patterns of the theme cards, as in the admin dashboard.
@@ -34,12 +35,16 @@ export default function OwnerDashboard({
   slug,
   email,
   profile,
+  accountOpen,
+  emailChange,
 }: {
   slug: string;
   email: string;
   profile: PublicProfile;
+  accountOpen: boolean;
+  emailChange: { pending: string | null } | null;
 }) {
-  const [section, setSection] = useState<Section>("links");
+  const [section, setSection] = useState<Section>(accountOpen ? "account" : "links");
   const [name, setName] = useState(profile.name ?? slug);
   const [bio, setBio] = useState(profile.bio ?? "");
   const [theme, setTheme] = useState(profile.theme);
@@ -404,9 +409,10 @@ export default function OwnerDashboard({
 
         {section === "account" && (
           <div className={styles.sectionBody}>
+            {emailChange && <OwnerEmailForm email={email} pendingEmail={emailChange.pending} />}
             <section className={styles.card} aria-labelledby="password-heading">
               <h2 id="password-heading">Ganti kata sandi</h2>
-              <p className={styles.hint}>Akun: {email}</p>
+              {!emailChange && <p className={styles.hint}>Akun: {email}</p>}
               <form action={passwordAction} className={styles.passwordForm}>
                 <input type="email" name="username" value={email} autoComplete="username" readOnly hidden />
                 <label className={styles.field}><span>Kata sandi saat ini</span><input type="password" name="currentPassword" autoComplete="current-password" required /></label>

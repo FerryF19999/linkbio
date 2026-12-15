@@ -17,7 +17,10 @@ function cleanSlug(value: string) {
   return value.toLowerCase().trim().replace(/[^a-z0-9_-]/g, "").slice(0, 96);
 }
 
-export default async function ProfileDashboardPage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function ProfileDashboardPage({ params, searchParams }: {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ tab?: string }>;
+}) {
   const slug = cleanSlug((await params).slug);
   const access = await requireDashboardAccess();
 
@@ -42,5 +45,7 @@ export default async function ProfileDashboardPage({ params }: { params: Promise
     promo: seedProfiles[slug]?.promo,
   };
 
-  return <OwnerDashboard slug={slug} email={access.user.email} profile={profile} />;
+  return <OwnerDashboard slug={slug} email={access.user.email} profile={profile}
+    accountOpen={(await searchParams).tab === "account"}
+    emailChange={access.role === "owner" ? { pending: access.user.pendingEmail } : null} />;
 }

@@ -34,6 +34,9 @@
 
 .card {
   display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
   gap: 12px;
   padding: 20px;
   border: 1px solid #e8e4f0;
@@ -44,8 +47,9 @@
 .cardHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .hint { margin: -6px 0 0; color: #6c6677; font-size: 13px; line-height: 1.5; }
 
-.field { display: grid; gap: 6px; font-size: 13px; font-weight: 600; }
+.field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; font-size: 14px; font-weight: 600; }
 .field input {
+  min-width: 0;
   width: 100%;
   min-height: 44px;
   padding: 10px 12px;
@@ -67,18 +71,21 @@
   padding: 0 20px;
   border: 0;
   border-radius: 999px;
-  background: #704bfd;
+  background: var(--accent);
   color: #fff;
   font: inherit;
   font-size: 14px;
   font-weight: 700;
   cursor: pointer;
 }
-.passwordForm button:disabled { opacity: .45; cursor: default; }
+.passwordForm button:hover:not(:disabled) { background: #4e24c9; }
+.passwordForm button:active:not(:disabled) { background: #421da9; }
+.passwordForm button:disabled { opacity: .65; cursor: wait; }
 
-.passwordForm { display: grid; gap: 12px; max-width: 440px; }
+.passwordForm { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; max-width: 440px; }
 .passwordForm button { justify-self: start; }
-.notice { margin: 0; font-size: 13px; }
+.card .hint, .notice { font-size: 14px; line-height: 1.5; color: var(--muted-ink); }
+.notice { margin: 0; }
 .notice[data-status="done"] { color: #147a3c; }
 .notice[data-status="error"] { color: #b42318; }
 

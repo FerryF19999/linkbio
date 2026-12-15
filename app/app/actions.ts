@@ -1,7 +1,10 @@
 "use server";
 
 import { createClient } from "@supabase/supabase-js";
-import { getNemuUser, dashboardAccessFor } from "../auth";
+import { revalidatePath } from "next/cache";
+import { adminEmail, getNemuUser, dashboardAccessFor, type NemuUser } from "../auth";
+import { requestOwnerEmailChange, type EmailChangeState } from "@/lib/owner-email";
+import { rateLimit } from "@/lib/api-guard";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export type PasswordState = { status: "idle" | "error" | "done"; message: string };
@@ -20,14 +23,42 @@ function supabaseAnonKey() {
 }
 
 /** Checks the current password without touching this browser's session cookies. */
-async function passwordMatches(email: string, password: string) {
+async function passwordMatches(user: NemuUser, password: string) {
   const probe = createClient(supabaseUrl(), supabaseAnonKey(), {
     auth: { autoRefreshToken: false, persistSession: false },
   });
-  const { data, error } = await probe.auth.signInWithPassword({ email, password });
+  const { data, error } = await probe.auth.signInWithPassword({ email: user.email, password });
+  if (error?.status === 429) throw new Error("Rate limited");
   if (error || !data.session) return false;
   await probe.auth.signOut({ scope: "local" });
-  return true;
+  return data.user?.id === user.id;
+}
+
+export async function changeEmail(_previous: EmailChangeState, formData: FormData): Promise<EmailChangeState> {
+  try {
+    const access = dashboardAccessFor(await getNemuUser());
+    if (!access) return { status: "error", message: "Sesi berakhir. Silakan masuk lagi." };
+    if (access.role !== "owner") return { status: "error", message: "Hanya pemilik profil yang bisa mengganti email." };
+    const { user, slug } = access;
+    if (rateLimit(`owner-email:${user.id}`, 5, 15 * 60_000)) {
+      return { status: "error", message: "Terlalu banyak percobaan. Coba lagi dalam 15 menit." };
+    }
+    const state = await requestOwnerEmailChange(
+      formData,
+      { email: user.email, adminEmail: adminEmail() },
+      (password) => passwordMatches(user, password),
+      async (email) => {
+        const supabase = await createSupabaseServerClient({ requireCookieWrite: true });
+        return supabase.auth.updateUser({ email }, {
+          emailRedirectTo: `https://linkbio.nemu-ai.com/auth/callback?next=/${slug}/dashboard`,
+        });
+      },
+    );
+    if (state.status === "pending" || state.status === "done") revalidatePath(`/${slug}/dashboard`);
+    return state;
+  } catch {
+    return { status: "error", message: "Gagal memproses permintaan. Periksa koneksi dan coba lagi." };
+  }
 }
 
 export async function changePassword(_previous: PasswordState, formData: FormData): Promise<PasswordState> {
@@ -42,7 +73,7 @@ export async function changePassword(_previous: PasswordState, formData: FormDat
   try {
     const user = await getNemuUser();
     if (!dashboardAccessFor(user)) return { status: "error", message: "Sesi berakhir. Silakan masuk lagi." };
-    if (!(await passwordMatches(user!.email, current))) {
+    if (!(await passwordMatches(user!, current))) {
       return { status: "error", message: "Kata sandi saat ini salah." };
     }
 

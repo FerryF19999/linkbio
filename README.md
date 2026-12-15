@@ -30,7 +30,7 @@ or a service-role key.
 
 ## Admin account
 
-The dashboard only permits the email in `ADMIN_EMAIL`. To create or reset that
+The global dashboard only permits the email in `ADMIN_EMAIL`. To create or reset that
 Supabase Auth user, set a temporary `ADMIN_INITIAL_PASSWORD` in `.env.local`
 and run:
 
@@ -40,6 +40,27 @@ npm run admin:provision
 
 Remove `ADMIN_INITIAL_PASSWORD` from the local file after provisioning. The
 password is stored by Supabase Auth, not by the application database.
+
+## Profile owner accounts
+
+Apply the profile_owners migration, then run `npm run owner:bind` once **before**
+switching an existing deployment from email-based access. This binds each
+already-confirmed account in `PROFILE_OWNERS` to one slug by Supabase user ID.
+An existing binding is never reassigned. For a new profile, add its
+`slug=initial-email` entry and use `npm run owner:provision` with `OWNER_EMAIL`
+and a temporary `OWNER_INITIAL_PASSWORD`. Remove the password afterwards.
+
+The list of slugs still enables access; removing one disables the corresponding
+owner. Never re-import stale email addresses to restore a deleted account. Use
+the current login address for an existing owner's password reset.
+
+Owners can change their own login under **Akun → Ganti email**. Configure
+Supabase Auth SMTP for external recipients and allow the redirect
+`https://linkbio.nemu-ai.com/auth/callback` with the dashboard return path
+(`?next=/<slug>/dashboard`). Keep confirmation enabled. Secure email change
+can require both inboxes; use deliverable addresses when provisioning owners.
+The old login remains active until Auth confirms the change. The global
+administrator is deliberately excluded from this self-service email form.
 
 ## Database
 
