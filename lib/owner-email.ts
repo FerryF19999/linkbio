@@ -5,9 +5,42 @@ export type EmailChangeState = {
 };
 
 type UpdateResult = {
-  data: { user: { email?: string; new_email?: string } | null };
+  data: { user: { id?: string; email?: string; new_email?: string; email_confirmed_at?: string } | null };
   error: { code?: string; status?: number } | null;
 };
+
+export type InboxStatus = "pending" | "verified" | "expired" | "unavailable";
+
+export function inboxStatus(value: unknown): InboxStatus {
+  return value === "pending" || value === "verified" || value === "expired" ? value : "unavailable";
+}
+
+// This is an explicit POST by the signed-in owner. A callback, query string or
+// previous client state is never sufficient evidence of mailbox ownership.
+export async function activateOwnerEmail(
+  form: FormData,
+  account: { id: string; email: string; pendingEmail: string | null; adminEmail: string },
+  verify: (password: string) => Promise<boolean>,
+  checkInbox: () => Promise<InboxStatus>,
+  activate: (id: string, email: string) => Promise<UpdateResult>,
+): Promise<EmailChangeState> {
+  const fail = (message: string): EmailChangeState => ({ status: "error", message });
+  const target = account.pendingEmail?.trim().toLowerCase();
+  if (!target || target !== form.get("requestedEmail") || target === account.email.toLowerCase()
+      || target === account.adminEmail || !account.adminEmail || account.email.toLowerCase() === account.adminEmail) {
+    return fail("Permintaan sudah berubah. Periksa email login dan muat ulang halaman.");
+  }
+  const password = String(form.get("currentPassword") ?? "");
+  if (!password || !(await verify(password))) return fail("Kata sandi saat ini salah. Coba lagi.");
+  const status = await checkInbox();
+  if (status === "expired") return fail("Permintaan kedaluwarsa. Kirim tautan baru.");
+  if (status !== "verified") return fail("Verifikasi email baru belum terkonfirmasi. Cek status lagi.");
+  const { data: { user }, error } = await activate(account.id, target);
+  if (error || user?.id !== account.id || user.email?.toLowerCase() !== target || !user.email_confirmed_at) {
+    return fail("Email baru belum bisa diaktifkan. Periksa status akun sebelum mencoba lagi.");
+  }
+  return { status: "done", email: target, message: "Email login berhasil diganti." };
+}
 
 export async function requestOwnerEmailChange(
   form: FormData,

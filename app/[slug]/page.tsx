@@ -2,6 +2,7 @@ import { createSupabaseAdminClient } from "@/lib/supabase/server";
 import { nourriProfile } from "@/lib/nourri-profile";
 import { bossLekkerProfile } from "@/lib/bosslekker-profile";
 import { sarvenaProfile } from "@/lib/sarvena-profile";
+import { gutenMorgenProfile } from "@/lib/gutenmorgen-profile";
 import type { Metadata } from "next";
 import PublicProfileClient, {
   type PublicProfile,
@@ -359,6 +360,18 @@ const profilePages = [
     imageSize: 512,
     imageAlt: "Logo Sarvena Cafe",
     icon: { url: "/sarvenacafe/logo.jpg", type: "image/jpeg" },
+  },
+  {
+    slug: "gutenmorgen",
+    profile: gutenMorgenProfile,
+    siteName: "Guten Mørgen Coffee Lab & Shop",
+    title: "Guten Mørgen Coffee Lab & Shop | Menu & Lokasi Cabang",
+    description: "Lihat menu tujuh cabang Guten Morgen, buka Google Maps untuk Tomang, Senayan City, dan Setiabudi One, atau belanja di Tokopedia.",
+    keywords: ["Guten Morgen", "Guten Mørgen", "Coffee Lab & Shop", "menu Guten Morgen", "kopi Jakarta"],
+    image: "/gutenmorgen/logo.jpg",
+    imageSize: 512,
+    imageAlt: "Logo Guten Mørgen Coffee Lab & Shop",
+    icon: { url: "/gutenmorgen/logo.jpg", type: "image/jpeg" },
   },
 ];
 

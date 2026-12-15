@@ -2,10 +2,10 @@
 
 import { createClient } from "@supabase/supabase-js";
 import { revalidatePath } from "next/cache";
-import { adminEmail, getNemuUser, dashboardAccessFor, type NemuUser } from "../auth";
-import { requestOwnerEmailChange, type EmailChangeState } from "@/lib/owner-email";
+import { adminEmail, getNemuUser, dashboardAccessFor, ownerInboxStatus, type NemuUser } from "../auth";
+import { activateOwnerEmail, requestOwnerEmailChange, type EmailChangeState } from "@/lib/owner-email";
 import { rateLimit } from "@/lib/api-guard";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { createSupabaseAdminClient, createSupabaseServerClient } from "@/lib/supabase/server";
 
 export type PasswordState = { status: "idle" | "error" | "done"; message: string };
 
@@ -42,6 +42,21 @@ export async function changeEmail(_previous: EmailChangeState, formData: FormDat
     const { user, slug } = access;
     if (rateLimit(`owner-email:${user.id}`, 5, 15 * 60_000)) {
       return { status: "error", message: "Terlalu banyak percobaan. Coba lagi dalam 15 menit." };
+    }
+    if (formData.get("intent") === "activate") {
+      const result = await activateOwnerEmail(
+        formData,
+        { ...user, adminEmail: adminEmail() },
+        (password) => passwordMatches(user, password),
+        () => ownerInboxStatus(access),
+        (id, email) => createSupabaseAdminClient().auth.admin.updateUserById(id, { email, email_confirm: true }),
+      );
+      if (result.status === "done") {
+        const client = await createSupabaseServerClient({ requireCookieWrite: true });
+        await client.auth.refreshSession();
+      }
+      revalidatePath(`/${slug}/dashboard`);
+      return result;
     }
     const state = await requestOwnerEmailChange(
       formData,

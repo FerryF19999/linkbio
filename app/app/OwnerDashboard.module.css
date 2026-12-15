@@ -88,6 +88,11 @@
 .notice { margin: 0; }
 .notice[data-status="done"] { color: #147a3c; }
 .notice[data-status="error"] { color: #b42318; }
+.verification { display: grid; gap: 6px; max-width: 440px; padding: 14px; border-radius: 12px; background: #f7f5fc; }
+.emailOptions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: -6px; }
+.emailOptions button { min-height: 44px; color: #4e24c9; font-size: 14px; font-weight: 650; cursor: pointer; }
+.emailOptions button:disabled { opacity: .65; cursor: wait; }
+.emailOptions button:focus-visible { outline: 2px solid #704bfd; outline-offset: 2px; }
 
 /* Analytics */
 .analytics { display: grid; gap: 16px; }

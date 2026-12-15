@@ -10,7 +10,7 @@ import QRCode from "react-qr-code";
 import PublicProfileClient, { themeStyles, type PublicLink, type PublicProfile } from "../[slug]/PublicProfileClient";
 import { iconForUrl, OWNER_THEMES } from "@/lib/owner-profile";
 import { changePassword, type PasswordState } from "./actions";
-import OwnerEmailForm from "./OwnerEmailForm";
+import OwnerEmailForm, { type OwnerEmailInfo } from "./OwnerEmailForm";
 import OwnerAnalytics from "./OwnerAnalytics";
 import editor from "./Editor.module.css";
 import styles from "./OwnerDashboard.module.css";
@@ -42,7 +42,7 @@ export default function OwnerDashboard({
   email: string;
   profile: PublicProfile;
   accountOpen: boolean;
-  emailChange: { pending: string | null } | null;
+  emailChange: OwnerEmailInfo | null;
 }) {
   const [section, setSection] = useState<Section>(accountOpen ? "account" : "links");
   const [name, setName] = useState(profile.name ?? slug);
@@ -409,7 +409,7 @@ export default function OwnerDashboard({
 
         {section === "account" && (
           <div className={styles.sectionBody}>
-            {emailChange && <OwnerEmailForm email={email} pendingEmail={emailChange.pending} />}
+            {emailChange && <OwnerEmailForm email={email} {...emailChange} />}
             <section className={styles.card} aria-labelledby="password-heading">
               <h2 id="password-heading">Ganti kata sandi</h2>
               {!emailChange && <p className={styles.hint}>Akun: {email}</p>}

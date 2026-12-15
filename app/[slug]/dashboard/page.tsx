@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { requireDashboardAccess } from "../../auth";
+import { ownerInboxStatus, requireDashboardAccess } from "../../auth";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 import { seedProfiles } from "@/lib/seed-profiles";
 import OwnerDashboard from "../../app/OwnerDashboard";
@@ -19,7 +19,7 @@ function cleanSlug(value: string) {
 
 export default async function ProfileDashboardPage({ params, searchParams }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ tab?: string }>;
+  searchParams: Promise<{ tab?: string; verification?: string }>;
 }) {
   const slug = cleanSlug((await params).slug);
   const access = await requireDashboardAccess();
@@ -45,7 +45,12 @@ export default async function ProfileDashboardPage({ params, searchParams }: {
     promo: seedProfiles[slug]?.promo,
   };
 
+  const { tab, verification } = await searchParams;
+  const emailChange = access.role === "owner" ? {
+    pending: access.user.pendingEmail,
+    status: await ownerInboxStatus(access),
+    failed: verification === "failed",
+  } : null;
   return <OwnerDashboard slug={slug} email={access.user.email} profile={profile}
-    accountOpen={(await searchParams).tab === "account"}
-    emailChange={access.role === "owner" ? { pending: access.user.pendingEmail } : null} />;
+    accountOpen={tab === "account"} emailChange={emailChange} />;
 }

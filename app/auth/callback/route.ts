@@ -18,7 +18,11 @@ export async function GET(request: Request) {
   // Dual confirmation may return without a session code after the first link.
   // Show the actual signed-in account state, never infer success from a URL.
   if (account) {
-    return NextResponse.redirect(new URL(`${next}?tab=account`, request.url));
+    const destination = new URL(`${next}?tab=account`, request.url);
+    if (url.searchParams.has("error") || url.searchParams.has("error_code") || code) {
+      destination.searchParams.set("verification", "failed");
+    }
+    return NextResponse.redirect(destination);
   }
 
   return NextResponse.redirect(

@@ -240,6 +240,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 .click-trend-summary span i.nourriactive { background: #c36a24; }
 .click-trend-summary span i.bosslekker { background: #d9b800; }
 .click-trend-summary span i.sarvenacafe, .click-trend-bars i.sarvenacafe { background: #044629; }
+.click-trend-summary span i.gutenmorgen, .click-trend-bars i.gutenmorgen { background: #845b3c; }
 .click-trend-summary span b { color: #111; font-size: 13px; }
 .click-trend-summary > strong { margin-left: auto; color: #111; font-size: 13px; }
 .click-trend-scroll { overflow-x: auto; padding: 8px 2px 4px; }

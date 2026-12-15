@@ -4,4 +4,5 @@ export const trackedProfiles = [
   { slug: "nourriactive", label: "Nourri Active", shortLabel: "Nourri" },
   { slug: "bosslekker", label: "Boss Lekker", shortLabel: "Boss Lekker" },
   { slug: "sarvenacafe", label: "Sarvena Cafe", shortLabel: "Sarvena" },
+  { slug: "gutenmorgen", label: "Guten Mørgen", shortLabel: "Guten Mørgen" },
 ] as const;

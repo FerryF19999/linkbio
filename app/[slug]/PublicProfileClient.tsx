@@ -78,6 +78,7 @@ export const themeStyles: Record<string, { bg: string; text: string; button: str
   paper: { bg: "#eeeee4", text: "#171717", button: "#ffffff", buttonText: "#171717", outline: true },
   lekker: { bg: "#ffed4f", text: "#1d1b0a", button: "#fffbe0", buttonText: "#1d1b0a" },
   sarvena: { bg: "#f0f4f2", text: "#073e2a", button: "#ffffff", buttonText: "#044629" },
+  gutenmorgen: { bg: "#f4eee5", text: "#211d19", button: "#fffcf8", buttonText: "#211d19" },
   aurora: { bg: "linear-gradient(#17122380, #17122380), radial-gradient(circle at 75% 22%,#ffac38 0%,#ec5d49 30%,#46d1a0 67%,#134754 100%)", text: "#ffffff", button: "#ffffff", buttonText: "#171717" },
 };
 
@@ -106,6 +107,7 @@ const brandIcons: Record<string, IconType> = {
   external: FiExternalLink,
   delivery: MdDeliveryDining,
   menu: FiBookOpen,
+  shop: FiShoppingBag,
   map: FiMapPin,
   // WhatsApp as a full row, kept out of the social icon strip.
   chat: SiWhatsapp,
@@ -210,8 +212,8 @@ export default function PublicProfileClient({
   const products = (profile.products ?? []).filter((product) => product.enabled);
   const name = profile.name || slug;
   const isNemu = slug === "nemu-ai";
-  const isSarvena = slug === "sarvenacafe";
-  const rows = isSarvena ? enabledLinks.filter((link) => !socials.includes(link)) : enabledLinks;
+  const isCafe = slug === "sarvenacafe" || slug === "gutenmorgen";
+  const rows = isCafe ? enabledLinks.filter((link) => !socials.includes(link)) : enabledLinks;
   const linkGroups = isNemu ? groupNemuLinks(enabledLinks) : [{ title: "", links: rows }];
   const themeVariables = {
     background: theme.bg,
@@ -305,7 +307,7 @@ export default function PublicProfileClient({
   };
 
   return (
-    <main className={styles.shell} data-theme={profile.theme} data-profile={slug} data-preview={preview || undefined} data-food-promo={Boolean(profile.promo) || undefined} style={themeVariables}>
+    <main className={styles.shell} data-theme={profile.theme} data-profile={slug} data-cafe={isCafe || undefined} data-preview={preview || undefined} data-food-promo={Boolean(profile.promo) || undefined} style={themeVariables}>
       <div className={styles.frame}>
         <header className={styles.masthead}>
           <Link className={styles.brand} href="/">
@@ -332,7 +334,7 @@ export default function PublicProfileClient({
             >
               {!profile.profileImage && name.slice(0, 2).toUpperCase()}
             </div>
-            <h1 id="profile-name">{!isSarvena && "@"}{name}</h1>
+            <h1 id="profile-name" className={slug === "gutenmorgen" && name === "Guten Mørgen" && profile.profileImage ? "visually-hidden" : undefined}>{!isCafe && "@"}{name}</h1>
             {profile.bio && <p className={styles.bio}>{isNemu ? profile.bio.split("🇮🇩").map((part, index) => <Fragment key={index}>{index > 0 && <span className={styles.indonesiaFlag} role="img" aria-label="Bendera Indonesia" />}{part}</Fragment>) : profile.bio}</p>}
             {!isNemu && socials.length > 0 && (
               <nav className={styles.socials} aria-label="Media sosial">
@@ -358,6 +360,7 @@ export default function PublicProfileClient({
                     key={link.id}
                     className={styles.row}
                     data-featured={link.featured || undefined}
+                    data-icon={link.icon}
                     href={link.url || "#"}
                     target="_blank"
                     rel="noreferrer"
@@ -370,7 +373,7 @@ export default function PublicProfileClient({
                     <span className={styles.label}>
                       {link.featured && <small className={styles.badge}>{link.badge || "Fitur Baru"}</small>}
                       <strong>{link.title || destination || "Buka tautan"}</strong>
-                      {!isSarvena && destination && link.title && !link.featured && <small>{destination}</small>}
+                      {!isCafe && destination && link.title && !link.featured && <small>{destination}</small>}
                     </span>
                     <FiArrowUpRight aria-hidden="true" className={styles.arrow} />
                   </a>

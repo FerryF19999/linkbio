@@ -261,27 +261,45 @@
 .shell[data-preview] .row { grid-template-columns: 36px minmax(0, 1fr) 36px; min-height: 68px; gap: 8px; padding-inline: 10px; }
 .shell[data-preview] .media { width: 36px; }
 
-.shell[data-profile="sarvenacafe"] .frame { max-width: 510px; }
-.shell[data-profile="sarvenacafe"] .layout { padding-block: clamp(14px, 3svh, 32px) 26px; gap: 18px; }
-.shell[data-profile="sarvenacafe"] .avatar { width: clamp(72px, 11svh, 96px); }
-.shell[data-profile="sarvenacafe"] .identity h1 { margin-top: 12px; letter-spacing: -.03em; }
-.shell[data-profile="sarvenacafe"] .bio { font-size: 14px; line-height: 1.55; margin-top: 8px; }
-.shell[data-profile="sarvenacafe"] .socials { margin-top: 10px; gap: 10px; }
-.shell[data-profile="sarvenacafe"] .socials svg { width: 21px; height: 21px; }
-.shell[data-profile="sarvenacafe"] .groupLinks { gap: 10px; }
-.shell[data-profile="sarvenacafe"] .row {
+.shell[data-cafe] .frame { max-width: 510px; }
+.shell[data-cafe] .layout { padding-block: clamp(14px, 3svh, 32px) 26px; gap: 18px; }
+.shell[data-cafe] .avatar { width: clamp(72px, 11svh, 96px); }
+.shell[data-cafe] .identity h1 { margin-top: 12px; letter-spacing: -.03em; }
+.shell[data-cafe] .bio { font-size: 14px; line-height: 1.55; margin-top: 8px; }
+.shell[data-cafe] .socials { margin-top: 10px; gap: 10px; }
+.shell[data-cafe] .socials svg { width: 21px; height: 21px; }
+.shell[data-cafe] .groupLinks { gap: 10px; }
+.shell[data-cafe] .row {
   min-height: 56px;
   padding: 9px 16px;
   grid-template-columns: 30px minmax(0, 1fr) 30px;
 }
-.shell[data-profile="sarvenacafe"] .media { width: 30px; background-color: transparent; }
+.shell[data-cafe] .media { width: 30px; background-color: transparent; }
 .shell[data-theme="sarvena"] .row:first-child { background: #044629; color: #fbfbe6; }
 
 @media (max-height: 660px) {
-  .shell[data-profile="sarvenacafe"] .layout { padding-block: 12px 16px; gap: 12px; }
-  .shell[data-profile="sarvenacafe"] .avatar { width: 64px; }
-  .shell[data-profile="sarvenacafe"] .row { min-height: 50px; }
+  .shell[data-cafe] .layout { padding-block: 12px 16px; gap: 12px; }
+  .shell[data-cafe] .avatar { width: 64px; }
+  .shell[data-cafe] .row { min-height: 50px; }
 }
+
+.shell[data-theme="gutenmorgen"] .row:first-child { background: #211d19; color: #fffcf8; }
+.shell[data-profile="gutenmorgen"] .avatar {
+  width: min(72%, 228px);
+  aspect-ratio: 800 / 141;
+  margin-block: 12px 6px;
+  border-radius: 0;
+  background-color: transparent;
+  background-size: contain;
+}
+.shell[data-profile="gutenmorgen"]:not([data-theme="gutenmorgen"]) .avatar {
+  background-color: #fff;
+  background-size: 88%;
+  border-radius: 8px;
+  aspect-ratio: 4;
+}
+.shell[data-cafe] .row { scroll-margin-bottom: 140px; }
+.shell[data-profile="gutenmorgen"] .row[data-icon="shop"] { margin-block: 8px; }
 
 @media (prefers-reduced-motion: reduce) {
   .arrow { transition: none; }

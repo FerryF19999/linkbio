@@ -57,10 +57,17 @@ the current login address for an existing owner's password reset.
 Owners can change their own login under **Akun → Ganti email**. Configure
 Supabase Auth SMTP for external recipients and allow the redirect
 `https://linkbio.nemu-ai.com/auth/callback` with the dashboard return path
-(`?next=/<slug>/dashboard`). Keep confirmation enabled. Secure email change
-can require both inboxes; use deliverable addresses when provisioning owners.
-The old login remains active until Auth confirms the change. The global
-administrator is deliberately excluded from this self-service email form.
+(`?next=/<slug>/dashboard`). Keep confirmation and Secure Email Change enabled.
+Apply `20261215010000_owner_email_status.sql` before deploying the dashboard.
+Supabase may send two messages. For owners without access to the old inbox,
+open the newest link at the **new** address, go back to the signed-in dashboard,
+click **Cek status**, then confirm **Aktifkan email baru** with the current
+password. This extra path is available for 30 minutes from the request.
+Only the service role can check the owner binding and which link Supabase
+consumed. A failed or missing check prevents activation. No tokens are returned.
+When upgrading Auth, test the new-inbox-only state against the migration.
+The ordinary two-inbox Supabase flow still works. The global administrator
+is deliberately excluded from the owner form.
 
 ## Database
 

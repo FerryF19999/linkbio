@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { createSupabaseAdminClient, createSupabaseServerClient } from "@/lib/supabase/server";
 import { AuthServiceUnavailableError, isMissingAuthSession } from "@/lib/auth-errors";
 import { enabledOwnerSlug } from "@/lib/profile-owners";
+import { inboxStatus, type InboxStatus } from "@/lib/owner-email";
 
 export type NemuUser = {
   id: string;
@@ -79,6 +80,17 @@ export function isAdminUser(user: NemuUser | null): user is NemuUser {
 export type DashboardAccess =
   | { user: NemuUser; role: "admin" }
   | { user: NemuUser; role: "owner"; slug: string };
+
+export async function ownerInboxStatus(access: Extract<DashboardAccess, { role: "owner" }>): Promise<InboxStatus> {
+  if (!access.user.pendingEmail) return "unavailable";
+  const { data, error } = await createSupabaseAdminClient().rpc("owner_email_status", {
+    owner_id: access.user.id,
+    profile_slug: access.slug,
+    active_email: access.user.email,
+    requested_email: access.user.pendingEmail,
+  });
+  return inboxStatus(error ? null : data);
+}
 
 /** Admin sees everything; a profile owner sees only their own profile. */
 export function dashboardAccessFor(user: NemuUser | null): DashboardAccess | null {

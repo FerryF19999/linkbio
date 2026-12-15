@@ -1,12 +1,50 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { requestOwnerEmailChange } from "../lib/owner-email.ts";
+import { activateOwnerEmail, inboxStatus, requestOwnerEmailChange } from "../lib/owner-email.ts";
 import { enabledOwnerSlug } from "../lib/profile-owners.ts";
 
 const account = { email: "old@example.org", adminEmail: "admin@example.org" };
 const next = "new@example.org";
 const verified = async () => true;
 const unexpected = async () => assert.fail("unexpected call");
+const owner = { ...account, id: "owner-id", pendingEmail: next };
+
+function activation() {
+  const form = input();
+  form.set("requestedEmail", next);
+  form.set("userId", "different-id");
+  form.set("status", "verified");
+  return form;
+}
+
+test("activation requires a fresh password check and the user's current pending request", async () => {
+  for (const pendingEmail of [null, "moved@example.org", account.adminEmail, account.email]) {
+    const form = activation();
+    if (pendingEmail === account.adminEmail || pendingEmail === account.email) form.set("requestedEmail", pendingEmail);
+    const result = await activateOwnerEmail(form, { ...owner, pendingEmail }, unexpected, unexpected, unexpected);
+    assert.equal(result.status, "error");
+  }
+  const denied = await activateOwnerEmail(activation(), owner, async () => false, unexpected, unexpected);
+  assert.equal(denied.status, "error");
+});
+
+test("forged status, old inbox only, timeouts and missing verification fail closed", async () => {
+  for (const raw of [undefined, false, {}, "pending", "expired", "invalid", "unavailable"]) {
+    const result = await activateOwnerEmail(activation(), owner, verified, async () => inboxStatus(raw), unexpected);
+    assert.equal(result.status, "error");
+  }
+});
+
+test("activation uses the authenticated account and the verified address, not posted identifiers", async () => {
+  const result = await activateOwnerEmail(activation(), owner, verified, async () => "verified", async (id, email) => {
+    assert.equal(id, owner.id);
+    assert.equal(email, next);
+    return { data: { user: { id, email, email_confirmed_at: "2026-12-15" } }, error: null };
+  });
+  assert.equal(result.status, "done");
+  assert.equal(result.email, next);
+  assert.doesNotMatch(JSON.stringify(result), /test-only-password/);
+});
 
 function input(email = next, password = "test-only-password") {
   const form = new FormData();
