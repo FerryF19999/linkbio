@@ -4,16 +4,22 @@ import Link from "next/link";
 import { FiArrowLeft, FiArrowUpRight, FiChevronRight } from "react-icons/fi";
 import { getSarvenaMenu } from "@/lib/sarvena-menu";
 import { sarvenaDelivery, sarvenaMenu, sarvenaOrder } from "@/lib/sarvena-profile";
+import { shareImages, socialMetadata } from "@/lib/social-metadata";
 import styles from "./menu.module.css";
 
 export const revalidate = 60;
 
+const title = "Menu & Harga Sarvena Cafe Pekanbaru";
+const description = "Lihat foto dan harga makanan, camilan, dan minuman Sarvena Cafe. Pilih menu untuk memesan lewat NEMU Food.";
 export const metadata: Metadata = {
-  title: { absolute: "Menu Sarvena Cafe | Pekanbaru" },
-  description: "Lihat foto dan harga makanan, camilan, serta minuman Sarvena Cafe Pekanbaru.",
-  alternates: { canonical: sarvenaMenu },
+  title: { absolute: title },
+  description,
   icons: { icon: "/sarvenacafe/logo.jpg" },
-  openGraph: { title: "Menu Sarvena Cafe", url: sarvenaMenu, images: ["/sarvenacafe/logo.jpg"] },
+  ...socialMetadata(sarvenaMenu, {
+    title, description, siteName: "Sarvena Cafe",
+    image: shareImages.menu,
+    imageAlt: "Menu makanan dan minuman Sarvena Cafe Pekanbaru beserta harganya.",
+  }),
 };
 
 const rupiah = new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 });

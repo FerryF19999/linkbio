@@ -2,26 +2,19 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import BrandLockup, { PoweredByNemu } from "../BrandLockup";
 import ChallengeForm from "./ChallengeForm";
+import { shareImages, socialMetadata } from "@/lib/social-metadata";
 
+const description = "Buat konten tentang NEMU dan raih 1 juta views organik dalam maksimal 30 hari sejak tayang untuk mendapatkan hadiah Rp1.000.000. Cek syarat dan daftar di sini.";
 export const metadata: Metadata = {
   title: { absolute: "Pendaftaran NEMU 1 Juta Views Challenge" },
-  description: "Daftar NEMU 1 Juta Views Challenge dan raih hadiah Rp1.000.000 dengan konten organik tentang NEMU.",
-  alternates: { canonical: "/challenge" },
-  openGraph: {
+  description,
+  ...socialMetadata("/challenge", {
     title: "NEMU 1 Juta Views Challenge",
-    description: "Bikin konten tentang NEMU, raih 1.000.000 views organik dalam maksimal 30 hari, dan dapatkan hadiah Rp1.000.000.",
-    url: "/challenge",
+    description,
     siteName: "NEMU AI",
-    locale: "id_ID",
-    type: "website",
-    images: [{ url: "/og-nemu-ai.png", width: 1200, height: 630, alt: "NEMU 1 Juta Views Challenge" }],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "NEMU 1 Juta Views Challenge",
-    description: "Raih 1.000.000 views organik dan dapatkan hadiah Rp1.000.000.",
-    images: ["/og-nemu-ai.png"],
-  },
+    image: shareImages.challenge,
+    imageAlt: "NEMU 1 Juta Views Challenge, hadiah Rp1.000.000 untuk 1 juta views organik dalam maksimal 30 hari.",
+  }),
 };
 
 export default function ChallengePage() {

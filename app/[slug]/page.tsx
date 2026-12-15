@@ -3,6 +3,7 @@ import { nourriProfile } from "@/lib/nourri-profile";
 import { bossLekkerProfile } from "@/lib/bosslekker-profile";
 import { sarvenaProfile } from "@/lib/sarvena-profile";
 import { gutenMorgenProfile } from "@/lib/gutenmorgen-profile";
+import { shareImages, socialMetadata } from "@/lib/social-metadata";
 import type { Metadata } from "next";
 import PublicProfileClient, {
   type PublicProfile,
@@ -16,8 +17,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const page = profilePageFor(cleanSlug((await params).slug));
-  const { title, description, image } = page;
-  const canonical = `/${page.slug}`;
+  const { title, description } = page;
 
   return {
     title: {
@@ -25,31 +25,7 @@ export async function generateMetadata({
     },
     description,
     keywords: page.keywords,
-    alternates: {
-      canonical,
-    },
-    openGraph: {
-      title,
-      description,
-      url: canonical,
-      siteName: page.siteName,
-      locale: "id_ID",
-      type: "website",
-      images: [
-        {
-          url: image,
-          width: page.imageSize ?? 1200,
-          height: page.imageSize ?? 630,
-          alt: page.imageAlt,
-        },
-      ],
-    },
-    twitter: {
-      card: page.imageSize ? "summary" : "summary_large_image",
-      title,
-      description,
-      images: [{ url: image, alt: page.imageAlt }],
-    },
+    ...socialMetadata(`/${page.slug}`, page),
     icons: page.icon ? { icon: [page.icon], shortcut: page.icon.url } : undefined,
     robots: {
       index: true,
@@ -321,10 +297,10 @@ const profilePages = [
     profile: cekHargaFallbackProfile,
     siteName: "Cek Harga di Sini",
     title: "Cek Harga Barang Pakai AI | Cek Harga di Sini",
-    description: "Upload foto barangmu—mobil, motor, gadget, elektronik, dan lainnya. AI kasih estimasi harga pasar Indonesia dalam hitungan detik. Gratis.",
+    description: "Berapa harga jual barangmu? Unggah fotonya untuk melihat estimasi harga pasar di Indonesia dari AI. Gratis.",
     keywords: ["cek harga barang", "estimasi harga pasar", "AI cek harga", "harga pasar Indonesia", "NEMU AI"],
-    image: "/og-nemu-ai.png",
-    imageAlt: "Cek Harga Barang Pakai AI untuk Pasar Indonesia",
+    image: shareImages.cekHarga,
+    imageAlt: "Cek Harga di Sini: estimasi harga barang dari foto dengan AI.",
     icon: { url: "/cekhargadisini-logo.svg", sizes: "any", type: "image/svg+xml" },
   },
   {
@@ -354,11 +330,10 @@ const profilePages = [
     profile: sarvenaProfile,
     siteName: "Sarvena Cafe",
     title: "Sarvena Cafe Pekanbaru | Menu, Pesan & Lokasi",
-    description: "Lihat menu, pesan online, atau buka petunjuk arah ke Sarvena Cafe di Jl. Arifin Ahmad No. 6 & 7, Pekanbaru.",
+    description: "Sarvena Cafe buka setiap hari pukul 08.00–00.00 WIB di Jl. Arifin Ahmad No. 6 & 7, Pekanbaru. Lihat menu, pesan online, atau reservasi meja.",
     keywords: ["Sarvena Cafe", "menu Sarvena", "kafe Pekanbaru", "Arifin Ahmad"],
-    image: "/sarvenacafe/logo.jpg",
-    imageSize: 512,
-    imageAlt: "Logo Sarvena Cafe",
+    image: shareImages.sarvena,
+    imageAlt: "Sarvena Cafe Pekanbaru, buka setiap hari pukul 08.00–00.00 WIB.",
     icon: { url: "/sarvenacafe/logo.jpg", type: "image/jpeg" },
   },
   {

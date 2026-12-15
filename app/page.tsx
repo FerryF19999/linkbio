@@ -11,15 +11,21 @@ import ThemePreview from "./ThemePreview";
 import WaitlistForm from "./WaitlistForm";
 import styles from "./landing.module.css";
 import type { Metadata } from "next";
+import { shareImages, socialMetadata } from "@/lib/social-metadata";
 
 export const dynamic = "force-dynamic";
 const pageTitle = "NEMU Link Bio Gratis | Tanpa Biaya Langganan";
-const pageDescription = "Buat halaman link bio gratis untuk karya, toko, dan sosial media. Tema, kode QR, dan statistik klik tanpa biaya langganan. Daftar akses awal NEMU Link Bio.";
+const pageDescription = "Satukan tautan toko dan media sosial di satu halaman gratis. Daftar akses awal NEMU Link Bio untuk mendapatkan kode QR dan statistik klik.";
 export const metadata: Metadata = {
   title: { absolute: pageTitle },
   description: pageDescription,
-  openGraph: { title: pageTitle, description: pageDescription, url: "/", siteName: "NEMU Link Bio", locale: "id_ID", type: "website", images: [{ url: "/og-nemu-ai.png", width: 1200, height: 630, alt: "NEMU Link Bio" }] },
-  twitter: { card: "summary_large_image", title: pageTitle, description: pageDescription, images: ["/og-nemu-ai.png"] },
+  ...socialMetadata("/", {
+    title: pageTitle,
+    description: pageDescription,
+    siteName: "NEMU Link Bio",
+    image: shareImages.landing,
+    imageAlt: "NEMU Link Bio, satu halaman gratis untuk semua tautanmu.",
+  }),
 };
 
 const questions = [
