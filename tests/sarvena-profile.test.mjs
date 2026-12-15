@@ -3,7 +3,7 @@ import { existsSync } from "node:fs";
 import test from "node:test";
 import { applyOwnerEdit } from "../lib/owner-profile.ts";
 import { sarvenaProfile } from "../lib/sarvena-profile.ts";
-import { sarvenaSections } from "../lib/sarvena-menu.ts";
+import { cafeSections } from "../lib/cafe-menu.ts";
 import { trackedProfiles } from "../lib/tracked-profiles.ts";
 
 test("Sarvena keeps separate click targets for delivery, storefront, menu, Maps and socials", () => {
@@ -48,10 +48,10 @@ test("Sarvena menu keeps live prices, availability and illustration labels from 
     { ...product, id: "pizza2", promoActive: false, habisHariIni: true },
     { ...product, id: "invalid", promoActive: false, price: "" },
   ];
-  const groups = sarvenaSections({ data: { websiteAktif: true, menuGroups: [{ name: "Makanan", products }] } });
+  const groups = cafeSections({ data: { websiteAktif: true, menuGroups: [{ name: "Makanan", products }] } });
   assert.equal(groups[0].name, "Makanan");
   assert.deepEqual(groups[0].items.map(({ price, soldOut }) => [price, soldOut]), [[62500, false], [73000, true]]);
   assert.equal(groups[0].items[0].description, "Foto ilustrasi.");
-  assert.deepEqual(sarvenaSections({ data: { websiteAktif: false, menuGroups: groups } }), []);
-  assert.deepEqual(sarvenaSections({}), []);
+  assert.deepEqual(cafeSections({ data: { websiteAktif: false, menuGroups: groups } }), []);
+  assert.deepEqual(cafeSections({}), []);
 });

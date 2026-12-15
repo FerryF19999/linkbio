@@ -13,12 +13,24 @@ const menus = [
   [507, "CP2", "1KeG9BWgF7ONqYJyJGFERGWJXmE0C5V9S"],
 ] as const;
 
-// Keep pending actions separate from trackable links until the storefront is ready.
-export const gutenMorgenUpcoming = [
-  { title: "Pesan via GoSend", icon: "delivery" },
-  { title: "Pesan via website", icon: "website" },
-  { title: "Lihat menu", icon: "menu" },
-] as const;
+export const gutenMorgenStore = "guten-morgen-tomang";
+export const gutenMorgenOrder = `https://shop.nemu-ai.com/toko/${gutenMorgenStore}/order`;
+export const gutenMorgenDelivery = `${gutenMorgenOrder}?cara=antar`;
+export const gutenMorgenMenu = "https://linkbio.nemu-ai.com/gutenmorgen/menu";
+
+// Label the online branch separately from the PDFs without overriding owner ordering.
+export function groupGutenMorgenLinks(links: PublicProfile["links"]) {
+  const groups: { title: string; links: PublicProfile["links"] }[] = [];
+  for (const link of links) {
+    let title = "";
+    if (link.url === gutenMorgenDelivery || link.url === gutenMorgenMenu) title = "Cabang Tomang";
+    else if (link.icon === "menu" && link.url.startsWith("https://drive.google.com/")) title = "Menu per cabang";
+    const previous = groups.at(-1);
+    if (previous?.title === title) previous.links.push(link);
+    else groups.push({ title, links: [link] });
+  }
+  return groups;
+}
 
 export const gutenMorgenProfile: PublicProfile = {
   name: "Guten Mørgen",
@@ -27,6 +39,9 @@ export const gutenMorgenProfile: PublicProfile = {
   profileImage: "/gutenmorgen/wordmark.webp",
   promo: { title: "Website gratis", url: "https://seller.nemu-ai.com/register?type=restaurant" },
   links: [
+    { id: 513, title: "Pesan via GoSend", url: gutenMorgenDelivery, icon: "delivery", color, enabled: true },
+    { id: 514, title: "Pesan via website", url: gutenMorgenDelivery, icon: "website", color, enabled: true },
+    { id: 515, title: "Lihat menu", url: gutenMorgenMenu, icon: "menu", color, enabled: true },
     ...menus.map(([id, branch, file]) => ({
       id, title: `Menu ${branch}`, icon: "menu", color, enabled: true,
       url: `https://drive.google.com/file/d/${file}/view?usp=drive_link`,

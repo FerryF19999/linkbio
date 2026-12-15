@@ -283,17 +283,9 @@
   .shell[data-cafe] .row { min-height: 50px; }
 }
 
-.shell[data-theme="gutenmorgen"] a.row:first-child { background: #211d19; color: #fffcf8; }
+.shell[data-theme="gutenmorgen"] .linkGroup:first-child a.row:first-child { background: #211d19; color: #fffcf8; }
 .shell[data-profile="gutenmorgen"] .bio { text-wrap: balance; }
-.shell[data-profile="gutenmorgen"] .row:disabled {
-  background: color-mix(in srgb, var(--profile-ink) 4%, transparent);
-  color: color-mix(in srgb, var(--profile-ink) 70%, transparent);
-  border-color: var(--line);
-  cursor: not-allowed;
-  opacity: 1;
-}
-.row:disabled .label { gap: 1px; }
-.lock { justify-self: end; width: 15px; height: 15px; }
+.shell[data-profile="gutenmorgen"] .groupTitle { margin-bottom: 10px; text-align: center; font-size: 14px; }
 .shell[data-profile="gutenmorgen"] .avatar {
   width: min(72%, 228px);
   aspect-ratio: 800 / 141;
@@ -311,12 +303,12 @@
 .shell[data-cafe] .row { scroll-margin-bottom: 140px; }
 .shell[data-profile="gutenmorgen"] .row[data-icon="shop"] { margin-block: 8px; }
 
-/* Leave the first active menu above the floating promo on short phones. */
+/* Keep ordering actions clear of the floating promo on short phones. */
 @media (max-height: 620px) {
   .shell[data-profile="gutenmorgen"] .avatar { margin-block: 0; }
   .shell[data-profile="gutenmorgen"] .socials { margin-top: 4px; }
   .shell[data-profile="gutenmorgen"] .groupLinks { gap: 6px; }
-  .shell[data-profile="gutenmorgen"] .row:disabled { min-height: 42px; padding-block: 2px; }
+  .shell[data-profile="gutenmorgen"] .row { min-height: 44px; padding-block: 4px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

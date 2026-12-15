@@ -15,7 +15,7 @@ type StoreResponse = {
 };
 
 // Display only the public catalog fields, never the full storefront response.
-export function sarvenaSections(response: StoreResponse) {
+export function cafeSections(response: StoreResponse) {
   const store = response?.data;
   if (!store?.websiteAktif || !Array.isArray(store.menuGroups)) return [];
   return store.menuGroups.flatMap((group) => {
@@ -40,13 +40,15 @@ export function sarvenaSections(response: StoreResponse) {
   });
 }
 
-export async function getSarvenaMenu() {
+export type CafeStore = "sarvena-cafe" | "guten-morgen-tomang";
+
+export async function getCafeMenu(store: CafeStore) {
   try {
-    const response = await fetch("https://api.nemu-ai.com/api/public/store/sarvena-cafe", {
+    const response = await fetch(`https://api.nemu-ai.com/api/public/store/${store}`, {
       next: { revalidate: 60 },
       signal: AbortSignal.timeout(5000),
     });
-    return response.ok ? sarvenaSections(await response.json()) : [];
+    return response.ok ? cafeSections(await response.json()) : [];
   } catch {
     // The menu page can still send visitors to the shop if the feed is offline.
     return [];

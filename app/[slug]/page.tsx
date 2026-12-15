@@ -341,7 +341,7 @@ const profilePages = [
     profile: gutenMorgenProfile,
     siteName: "Guten Mørgen Coffee Lab & Shop",
     title: "Guten Mørgen Coffee Lab & Shop | Menu & Lokasi",
-    description: "Mau ngopi di mana? Cek menu 7 cabang Guten Mørgen dan buka petunjuk arah ke Tomang, Senayan City, atau Setiabudi One di Google Maps.",
+    description: "Pesan kopi dan makanan dari Guten Mørgen Tomang. Cek menu 7 cabang dan buka petunjuk arah ke Tomang, Senayan City, atau Setiabudi One.",
     keywords: ["Guten Morgen", "Guten Mørgen", "Coffee Lab & Shop", "menu Guten Morgen", "kopi Jakarta"],
     image: "/gutenmorgen/og.png",
     imageAlt: "Guten Mørgen Coffee Lab & Shop | Menu dan lokasi cabang",
