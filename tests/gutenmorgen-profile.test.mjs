@@ -1,9 +1,17 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import test from "node:test";
-import { gutenMorgenProfile as profile } from "../lib/gutenmorgen-profile.ts";
+import { gutenMorgenProfile as profile, gutenMorgenUpcoming } from "../lib/gutenmorgen-profile.ts";
+import { sarvenaProfile } from "../lib/sarvena-profile.ts";
 import { applyOwnerEdit } from "../lib/owner-profile.ts";
 import { trackedProfiles } from "../lib/tracked-profiles.ts";
+
+test("Guten Morgen shows Sarvena's three actions in order without destinations or click IDs", () => {
+  assert.deepEqual(gutenMorgenUpcoming, sarvenaProfile.links.slice(0, 3).map(({ title, icon }) => ({ title, icon })));
+  for (const action of gutenMorgenUpcoming) {
+    assert.ok(!profile.links.some((link) => link.title === action.title));
+  }
+});
 
 test("Guten Morgen has a distinct menu for each branch and keeps the original Maps and shop links", () => {
   const links = profile.links.filter((link) => link.enabled);

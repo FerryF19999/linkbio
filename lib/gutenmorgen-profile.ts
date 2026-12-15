@@ -13,10 +13,17 @@ const menus = [
   [507, "CP2", "1KeG9BWgF7ONqYJyJGFERGWJXmE0C5V9S"],
 ] as const;
 
+// Keep pending actions separate from trackable links until the storefront is ready.
+export const gutenMorgenUpcoming = [
+  { title: "Pesan via GoSend", icon: "delivery" },
+  { title: "Pesan via website", icon: "website" },
+  { title: "Lihat menu", icon: "menu" },
+] as const;
+
 export const gutenMorgenProfile: PublicProfile = {
   name: "Guten Mørgen",
   theme: "gutenmorgen",
-  bio: "Pilih cabang untuk melihat menu.",
+  bio: "Ngopi pagi di Jakarta?\nSenayan City, Setiabudi One, dan Airdome buka pukul 07.00–22.00 WIB.",
   profileImage: "/gutenmorgen/wordmark.webp",
   promo: { title: "Website gratis", url: "https://seller.nemu-ai.com/register?type=restaurant" },
   links: [

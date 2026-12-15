@@ -7,7 +7,8 @@ import { Fragment, useEffect, useState, type CSSProperties } from "react";
 import type { IconType } from "react-icons";
 import { FaLinkedin } from "react-icons/fa6";
 import { MdDeliveryDining } from "react-icons/md";
-import { FiActivity, FiArrowUpRight, FiBookOpen, FiCamera, FiCheck, FiExternalLink, FiGlobe, FiMail, FiMapPin, FiShare2, FiShoppingBag } from "react-icons/fi";
+import { FiActivity, FiArrowUpRight, FiBookOpen, FiCamera, FiCheck, FiExternalLink, FiGlobe, FiLock, FiMail, FiMapPin, FiShare2, FiShoppingBag } from "react-icons/fi";
+import { gutenMorgenUpcoming } from "@/lib/gutenmorgen-profile";
 import { destinationLabel } from "@/lib/profile-links";
 import { groupNemuLinks } from "@/lib/profile-groups";
 import styles from "./PublicProfile.module.css";
@@ -348,6 +349,20 @@ export default function PublicProfileClient({
           </section>
           <div className={styles.content}>
             <section aria-label="Tautan profil" className={styles.links}>
+              {slug === "gutenmorgen" && (
+                <div className={styles.groupLinks}>
+                  {gutenMorgenUpcoming.map(({ title, icon }) => (
+                    <button key={icon} className={styles.row} type="button" disabled>
+                      <span className={styles.media}><BrandIcon name={icon} /></span>
+                      <span className={styles.label}>
+                        <strong>{title}</strong>
+                        <small>Segera hadir</small>
+                      </span>
+                      <FiLock aria-hidden="true" className={styles.lock} />
+                    </button>
+                  ))}
+                </div>
+              )}
               {linkGroups.map((group) => <div className={styles.linkGroup} key={group.title || "all"} data-group={group.title || undefined}>
                 {group.title && <h2 className={styles.groupTitle}>{group.title}</h2>}
                 <div className={styles.groupLinks}>{group.links.map((link) => {
