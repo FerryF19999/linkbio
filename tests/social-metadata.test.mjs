@@ -9,7 +9,20 @@ test("new share cards have distinct image URLs, including both Sarvena pages", (
   for (const image of images) assert.match(image, /^\/og\/[a-z-]+\.jpg$/);
 });
 
-test("Open Graph and X use the same page copy, image, dimensions and alternative text", () => {
+test("Open Graph and X can use social copy distinct from the page title and description", () => {
+  const page = {
+    title: "NEMU | Jual & Beli", description: "Deskripsi untuk pencarian.",
+    socialTitle: "NEMU 🇮🇩", socialDescription: "Deskripsi untuk dibagikan.",
+    siteName: "NEMU AI", image: "/og-nemu-ai.png", imageAlt: "NEMU AI",
+  };
+  const { openGraph, twitter } = socialMetadata("/nemu-ai", page);
+  for (const card of [openGraph, twitter]) {
+    assert.equal(card.title, page.socialTitle);
+    assert.equal(card.description, page.socialDescription);
+  }
+});
+
+test("Open Graph and X default to the same page copy, image, dimensions and alternative text", () => {
   const url = "https://linkbio.nemu-ai.com/sarvenacafe/menu";
   const page = {
     title: "Menu Sarvena", siteName: "Sarvena Cafe", description: "Lihat daftar harga.",

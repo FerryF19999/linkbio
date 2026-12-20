@@ -13,13 +13,17 @@ export const shareImages = {
 type SharePage = {
   title: string;
   description: string;
+  socialTitle?: string;
+  socialDescription?: string;
   siteName: string;
   image: string;
   imageAlt: string;
 };
 
 export function socialMetadata(url: string, page: SharePage): Metadata {
-  const { title, description, siteName, image, imageAlt } = page;
+  const { siteName, image, imageAlt } = page;
+  const title = page.socialTitle ?? page.title;
+  const description = page.socialDescription ?? page.description;
   const card = { url: image, alt: imageAlt, ...cardSize };
   return {
     alternates: { canonical: url },
