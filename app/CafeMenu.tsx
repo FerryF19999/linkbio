@@ -50,9 +50,9 @@ export default async function CafeMenu({ name, profile, store, delivery, order }
           ))}
         </>
       ) : (
-        <div className={styles.fallback}>
-          <p>Menu belum bisa ditampilkan di sini.</p>
-          <a className={styles.order} href={order}>Lihat menu di NEMU Food <FiArrowUpRight aria-hidden /></a>
+        <div className={styles.fallback} role="status">
+          <p>{store === "nasi-kapau-kampuang" ? "Menu dan harga belum bisa ditampilkan di sini. Kamu tetap bisa melihatnya di situs pemesanan." : "Menu belum bisa ditampilkan di sini."}</p>
+          <a className={styles.order} href={order}>{store === "nasi-kapau-kampuang" ? "Buka situs pemesanan" : "Lihat menu di NEMU Food"} <FiArrowUpRight aria-hidden /></a>
         </div>
       )}
     </main>

@@ -40,7 +40,7 @@ export function cafeSections(response: StoreResponse) {
   });
 }
 
-export type CafeStore = "sarvena-cafe" | "guten-morgen-tomang";
+export type CafeStore = "sarvena-cafe" | "guten-morgen-tomang" | "nasi-kapau-kampuang";
 
 export async function getCafeMenu(store: CafeStore) {
   try {

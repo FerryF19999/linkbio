@@ -3,6 +3,7 @@ import { nourriProfile } from "@/lib/nourri-profile";
 import { bossLekkerProfile } from "@/lib/bosslekker-profile";
 import { sarvenaProfile } from "@/lib/sarvena-profile";
 import { gutenMorgenProfile } from "@/lib/gutenmorgen-profile";
+import { kampuangProfile, kampuangIcon } from "@/lib/kampuang-profile";
 import { shareImages, socialMetadata } from "@/lib/social-metadata";
 import type { Metadata } from "next";
 import PublicProfileClient, {
@@ -26,7 +27,8 @@ export async function generateMetadata({
     description,
     keywords: page.keywords,
     ...socialMetadata(`/${page.slug}`, page),
-    icons: page.icon ? { icon: [page.icon], shortcut: page.icon.url } : undefined,
+    icons: page.icon ? { icon: [page.icon], shortcut: page.icon.url,
+      ...(page.slug === "nasikapaukampuang" ? { apple: kampuangIcon } : {}) } : undefined,
     robots: {
       index: true,
       follow: true,
@@ -348,6 +350,17 @@ const profilePages = [
     image: "/gutenmorgen/og.png",
     imageAlt: "Guten Mørgen Coffee Lab & Shop | Menu dan lokasi cabang",
     icon: { url: "/gutenmorgen/logo.jpg", type: "image/jpeg" },
+  },
+  {
+    slug: "nasikapaukampuang",
+    profile: kampuangProfile,
+    siteName: "Nasi Kapau Kampuang",
+    title: "Nasi Kapau Kampuang | Menu, Pesan & Lokasi 8 Cabang",
+    description: "Lihat menu dan harga Nasi Kapau Kampuang, pesan untuk diantar, atau temukan lokasi dan WhatsApp delapan cabang Kampuang.",
+    keywords: ["Nasi Kapau Kampuang", "menu Kampuang", "masakan Minang", "cabang Kampuang"],
+    image: "/nasikapaukampuang/og.png",
+    imageAlt: "Nasi Kapau Kampuang · Menu dan lokasi 8 cabang",
+    icon: kampuangIcon,
   },
 ];
 

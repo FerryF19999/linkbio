@@ -16,6 +16,13 @@
   color: var(--accent);
 }
 .menu a { color: inherit; text-decoration: none; }
+.menu[data-store="nasi-kapau-kampuang"] {
+  --accent: #ac0707;
+  --surface: #fff9f1;
+  --rule: #eedfd4;
+  --subtle: #725249;
+  color: #361c19;
+}
 .menu a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .menu svg { flex: none; width: 18px; height: 18px; }
 .header, .header a, .order, .nav, .nav a, .item { display: flex; align-items: center; }
