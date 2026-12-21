@@ -358,7 +358,7 @@ const profilePages = [
     title: "Nasi Kapau Kampuang | Menu, Pesan & Lokasi 8 Cabang",
     description: `${kampuangBio} Lihat menu dan harga, pesan untuk diantar, atau temukan lokasi dan WhatsApp 8 cabang Nasi Kapau Kampuang.`,
     keywords: ["Nasi Kapau Kampuang", "menu Kampuang", "masakan Minang", "cabang Kampuang"],
-    image: "/nasikapaukampuang/og.png?v=2",
+    image: "/nasikapaukampuang/og.png",
     imageAlt: `Nasi Kapau Kampuang · ${kampuangBio} · Menu dan lokasi 8 cabang`,
     icon: kampuangIcon,
   },

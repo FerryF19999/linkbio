@@ -2,6 +2,14 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 export async function proxy(request: NextRequest) {
+  // Old WhatsApp test links should share the profile URL, keeping campaign tags.
+  const { nextUrl } = request;
+  if (nextUrl.pathname === "/nasikapaukampuang" && nextUrl.searchParams.has("v", "2")) {
+    const clean = nextUrl.clone();
+    clean.searchParams.delete("v", "2");
+    return NextResponse.redirect(clean, 308);
+  }
+
   let response = NextResponse.next({ request });
   const url =
     process.env.NEXT_PUBLIC_SUPABASE_URL ??
