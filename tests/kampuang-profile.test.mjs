@@ -6,6 +6,7 @@ import { applyOwnerEdit } from "../lib/owner-profile.ts";
 import { trackedProfiles } from "../lib/tracked-profiles.ts";
 
 test("Kampuang uses its own site for delivery and a dedicated live menu", () => {
+  assert.equal(profile.bio, "THE BEST NASI KAPAU IN TOWN!");
   const [goSend, web, menu] = profile.links;
   assert.equal(goSend.url, "https://www.kapaukampuang.id/order?cara=antar");
   assert.equal(web.url, goSend.url);

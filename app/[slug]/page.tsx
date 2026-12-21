@@ -3,7 +3,7 @@ import { nourriProfile } from "@/lib/nourri-profile";
 import { bossLekkerProfile } from "@/lib/bosslekker-profile";
 import { sarvenaProfile } from "@/lib/sarvena-profile";
 import { gutenMorgenProfile } from "@/lib/gutenmorgen-profile";
-import { kampuangProfile, kampuangIcon } from "@/lib/kampuang-profile";
+import { kampuangBio, kampuangProfile, kampuangIcon } from "@/lib/kampuang-profile";
 import { shareImages, socialMetadata } from "@/lib/social-metadata";
 import type { Metadata } from "next";
 import PublicProfileClient, {
@@ -356,10 +356,10 @@ const profilePages = [
     profile: kampuangProfile,
     siteName: "Nasi Kapau Kampuang",
     title: "Nasi Kapau Kampuang | Menu, Pesan & Lokasi 8 Cabang",
-    description: "Lihat menu dan harga Nasi Kapau Kampuang, pesan untuk diantar, atau temukan lokasi dan WhatsApp delapan cabang Kampuang.",
+    description: `${kampuangBio} Lihat menu dan harga, pesan untuk diantar, atau temukan lokasi dan WhatsApp 8 cabang Nasi Kapau Kampuang.`,
     keywords: ["Nasi Kapau Kampuang", "menu Kampuang", "masakan Minang", "cabang Kampuang"],
-    image: "/nasikapaukampuang/og.png",
-    imageAlt: "Nasi Kapau Kampuang · Menu dan lokasi 8 cabang",
+    image: "/nasikapaukampuang/og.png?v=2",
+    imageAlt: `Nasi Kapau Kampuang · ${kampuangBio} · Menu dan lokasi 8 cabang`,
     icon: kampuangIcon,
   },
 ];

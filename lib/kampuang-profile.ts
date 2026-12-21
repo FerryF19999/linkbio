@@ -1,6 +1,7 @@
 import type { PublicLink, PublicProfile } from "@/app/[slug]/PublicProfileClient";
 
 export const kampuangStore = "nasi-kapau-kampuang";
+export const kampuangBio = "THE BEST NASI KAPAU IN TOWN!";
 export const kampuangOrder = "https://www.kapaukampuang.id/order";
 export const kampuangDelivery = kampuangOrder + "?cara=antar";
 export const kampuangMenu = "https://linkbio.nemu-ai.com/nasikapaukampuang/menu";
@@ -28,7 +29,7 @@ function link(id: number, title: string, url: string, icon: string): PublicLink 
 export const kampuangProfile: PublicProfile = {
   name: "Nasi Kapau Kampuang",
   theme: "kampuang",
-  bio: "Dari ayam pop sampai gulai tambusu,\nnikmati lauk khas Minang di 8 cabang kami.",
+  bio: kampuangBio,
   profileImage: kampuangIcon.url,
   promo: { title: "Website gratis", url: "https://seller.nemu-ai.com/register?type=restaurant" },
   links: [
