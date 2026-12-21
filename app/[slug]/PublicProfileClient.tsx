@@ -9,7 +9,7 @@ import { FaLinkedin } from "react-icons/fa6";
 import { MdDeliveryDining } from "react-icons/md";
 import { FiActivity, FiArrowUpRight, FiBookOpen, FiCamera, FiCheck, FiExternalLink, FiGlobe, FiMail, FiMapPin, FiShare2, FiShoppingBag } from "react-icons/fi";
 import { groupGutenMorgenLinks } from "@/lib/gutenmorgen-profile";
-import { kampuangMenu } from "@/lib/kampuang-profile";
+import { kampuangMenu, kampuangSections } from "@/lib/kampuang-profile";
 import { FiMessageSquare, FiUsers } from "react-icons/fi";
 import { destinationLabel } from "@/lib/profile-links";
 import { groupNemuLinks } from "@/lib/profile-groups";
@@ -223,6 +223,7 @@ export default function PublicProfileClient({
   const rows = isCafe ? enabledLinks.filter((link) => !socials.includes(link)) : enabledLinks;
   const linkGroups = isNemu ? groupNemuLinks(enabledLinks)
     : slug === "gutenmorgen" ? groupGutenMorgenLinks(rows)
+    : isKampuang ? kampuangSections(rows)
     : [{ title: "", links: rows }];
   const themeVariables = {
     background: theme.bg,

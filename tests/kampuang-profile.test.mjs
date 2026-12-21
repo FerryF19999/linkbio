@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
-import { kampuangProfile as profile } from "../lib/kampuang-profile.ts";
+import { kampuangProfile as profile, kampuangSections } from "../lib/kampuang-profile.ts";
 import { applyOwnerEdit } from "../lib/owner-profile.ts";
 import { trackedProfiles } from "../lib/tracked-profiles.ts";
 
@@ -42,4 +42,20 @@ test("owner edits keep individual outlet actions independent", () => {
   const saved = applyOwnerEdit(profile, { ...profile, links }).data.links;
   assert.deepEqual(saved.filter(link => link.enabled), [links[0], links[2]]);
   assert.deepEqual(saved[1], links[1]);
+});
+
+test("Maps and WhatsApp get separate sections in the same outlet order without changing IDs", () => {
+  const links = profile.links.slice(0, -2);
+  const groups = kampuangSections(links);
+  assert.deepEqual(groups.map(g => [g.title, g.links.length]), [["", 3], ["Google Maps", 8], ["WhatsApp", 8], ["", 2]]);
+  assert.deepEqual(groups[0].links, links.slice(0, 3));
+  assert.deepEqual(groups[3].links, links.slice(-2));
+  for (const [index, map] of groups[1].links.entries()) {
+    assert.equal(map, links[3 + index * 2]);
+    assert.equal(groups[2].links[index], links[4 + index * 2]);
+  }
+  const chats = groups[2].links.slice().reverse();
+  assert.deepEqual(kampuangSections(chats), [{ title: "WhatsApp", links: chats }]);
+  const custom = [{ id: 999, kind: "collection", title: "Kontak" }, ...links];
+  assert.deepEqual(kampuangSections(custom), [{ title: "", links: custom }]);
 });

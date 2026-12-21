@@ -285,6 +285,12 @@
 
 .shell[data-theme="gutenmorgen"] .linkGroup:first-child a.row:first-child { background: #211d19; color: #fffcf8; }
 .shell[data-profile="gutenmorgen"] .bio { text-wrap: balance; }
+.shell[data-profile="nasikapaukampuang"] .linkGroup[data-group] + .linkGroup:not([data-group]) {
+  margin-top: 14px;
+  padding-top: 22px;
+  border-top: 1px solid var(--link-border);
+}
+.shell[data-profile="nasikapaukampuang"] .groupTitle,
 .shell[data-profile="gutenmorgen"] .groupTitle { margin-bottom: 10px; text-align: center; font-size: 14px; }
 .shell[data-profile="gutenmorgen"] .avatar {
   width: min(72%, 228px);

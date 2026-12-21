@@ -45,3 +45,18 @@ export const kampuangProfile: PublicProfile = {
     link(633, "TikTok @nasikapaukampuang", "https://www.tiktok.com/@nasikapaukampuang", "tiktok"),
   ],
 };
+
+// Existing profiles can still store interleaved outlet links. Keep IDs and
+// original link objects for analytics, and respect custom owner categories.
+export function kampuangSections(links: PublicLink[]) {
+  const outletAction = (item: PublicLink) => item.icon === "map" || item.icon === "chat";
+  const first = links.findIndex(outletAction);
+  if (first < 0 || links.some(item => item.kind === "collection")) return [{ title: "", links }];
+
+  return [
+    { title: "", links: links.slice(0, first) },
+    { title: "Google Maps", links: links.filter(item => item.icon === "map") },
+    { title: "WhatsApp", links: links.filter(item => item.icon === "chat") },
+    { title: "", links: links.slice(first).filter(item => !outletAction(item)) },
+  ].filter(section => section.links.length > 0);
+}
