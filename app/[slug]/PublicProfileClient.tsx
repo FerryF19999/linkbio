@@ -9,7 +9,7 @@ import { FaLinkedin } from "react-icons/fa6";
 import { MdDeliveryDining } from "react-icons/md";
 import { FiActivity, FiArrowUpRight, FiBookOpen, FiCamera, FiCheck, FiExternalLink, FiGlobe, FiMail, FiMapPin, FiShare2, FiShoppingBag } from "react-icons/fi";
 import { groupGutenMorgenLinks } from "@/lib/gutenmorgen-profile";
-import { groupKampuangLinks, kampuangMenu } from "@/lib/kampuang-profile";
+import { kampuangMenu } from "@/lib/kampuang-profile";
 import { FiMessageSquare, FiUsers } from "react-icons/fi";
 import { destinationLabel } from "@/lib/profile-links";
 import { groupNemuLinks } from "@/lib/profile-groups";
@@ -221,11 +221,9 @@ export default function PublicProfileClient({
   const isKampuang = slug === "nasikapaukampuang";
   const isCafe = slug === "sarvenacafe" || slug === "gutenmorgen" || isKampuang;
   const rows = isCafe ? enabledLinks.filter((link) => !socials.includes(link)) : enabledLinks;
-  const linkGroups: { title: string; area?: string; links: PublicLink[] }[] = isNemu ? groupNemuLinks(enabledLinks)
+  const linkGroups = isNemu ? groupNemuLinks(enabledLinks)
     : slug === "gutenmorgen" ? groupGutenMorgenLinks(rows)
-    : isKampuang ? groupKampuangLinks(rows)
     : [{ title: "", links: rows }];
-  const firstBranch = linkGroups.findIndex(group => group.area);
   const themeVariables = {
     background: theme.bg,
     color: theme.text,
@@ -359,20 +357,7 @@ export default function PublicProfileClient({
           </section>
           <div className={styles.content}>
             <section aria-label="Tautan profil" className={styles.links}>
-              {linkGroups.map((group, index) => group.area ? (
-                <Fragment key={group.links[0].id}>
-                  {index === firstBranch && <h2 className={styles.branchHeading}>Lokasi & WhatsApp</h2>}
-                  <div className={styles.branch}>
-                    <div><h3>{group.title}</h3><span>{group.area}</span></div>
-                    {group.links.map(link => (
-                      <a key={link.id} href={link.url} target="_blank" rel="noreferrer" aria-label={link.title}
-                        data-icon={link.icon} onClick={() => trackClick(link, "link")}>
-                        <BrandIcon name={link.icon} />{link.icon === "map" ? "Maps" : "Chat"}
-                      </a>
-                    ))}
-                  </div>
-                </Fragment>
-              ) : <div className={styles.linkGroup} key={group.links[0]?.id ?? "all"} data-group={group.title || undefined}>
+              {linkGroups.map((group) => <div className={styles.linkGroup} key={group.links[0]?.id ?? "all"} data-group={group.title || undefined}>
                 {group.title && <h2 className={styles.groupTitle}>{group.title}</h2>}
                 <div className={styles.groupLinks}>{group.links.map((link) => {
                 if (link.kind === "collection") return <h2 className={styles.collection} key={link.id}>{link.title}</h2>;

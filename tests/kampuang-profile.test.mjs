@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
-import { kampuangProfile as profile, groupKampuangLinks } from "../lib/kampuang-profile.ts";
+import { kampuangProfile as profile } from "../lib/kampuang-profile.ts";
 import { applyOwnerEdit } from "../lib/owner-profile.ts";
 import { trackedProfiles } from "../lib/tracked-profiles.ts";
 
@@ -18,23 +18,28 @@ test("Kampuang uses its own site for delivery and a dedicated live menu", () => 
   assert.deepEqual(applyOwnerEdit(profile, profile).data, profile);
 });
 
-test("each of the eight outlets has its own Maps and WhatsApp action", () => {
-  const groups = groupKampuangLinks(profile.links).filter(g => g.area);
-  assert.equal(groups.length, 8);
-  for (const { title, links } of groups) {
-    assert.deepEqual(links.map(l => l.title), ["Lokasi " + title, "WhatsApp " + title]);
-    assert.match(links[0].url, /^https:\/\/(maps\.app\.goo\.gl|www\.google\.com\/maps)\//);
-    assert.match(links[1].url, /^https:\/\/wa.me\/62\d+$/);
+test("Kampuang lists separate full-width Maps and WhatsApp links for all eight outlets", () => {
+  const branches = ["Sunter", "Balikpapan", "Semarang", "Bandung", "Sawangan", "Alam Sutera", "Gading Serpong", "Cikajang"];
+  const actions = profile.links.slice(3, 19);
+  for (const [index, branch] of branches.entries()) {
+    const [map, chat] = actions.slice(index * 2);
+    assert.deepEqual([map.id, map.title, map.icon], [610 + 2 * index, "Lokasi " + branch, "map"]);
+    assert.deepEqual([chat.id, chat.title, chat.icon], [611 + 2 * index, "WhatsApp " + branch, "chat"]);
+    assert.match(map.url, /^https:\/\/(maps\.app\.goo\.gl|www\.google\.com\/maps)\//);
+    assert.match(chat.url, /^https:\/\/wa.me\/62\d+$/);
   }
-  assert.equal(groups.find(g => g.title === "Sawangan").links[1].url, "https://wa.me/6281260003919");
-  assert.equal(groups.find(g => g.title === "Gading Serpong").links[1].url, "https://wa.me/6287823644310");
-  assert.equal(new Set(groups.flatMap(g => g.links.map(l => l.url))).size, 16);
+  assert.equal(actions.find(l => l.title === "WhatsApp Sawangan").url, "https://wa.me/6281260003919");
+  assert.equal(actions.find(l => l.title === "WhatsApp Gading Serpong").url, "https://wa.me/6287823644310");
+  assert.equal(new Set(actions.map(l => l.url)).size, 16);
+  const client = readFileSync(new URL("../app/[slug]/PublicProfileClient.tsx", import.meta.url), "utf8");
+  assert.doesNotMatch(client, /groupKampuangLinks|styles\.branch/);
+  assert.match(client, /className=\{styles\.row\}[\s\S]*?trackClick\(link, "link"\)/);
 });
 
-test("reordered, hidden and renamed actions do not get paired with a different outlet", () => {
+test("owner edits keep individual outlet actions independent", () => {
   const [sunter, chat, balikpapan] = profile.links.slice(3);
-  const reordered = [balikpapan, chat, { ...sunter, title: "Alamat baru" }];
-  const groups = groupKampuangLinks(reordered);
-  assert.deepEqual(groups.map(g => g.title), ["Balikpapan", "Sunter", ""]);
-  assert.deepEqual(groups.flatMap(g => g.links), reordered);
+  const links = [balikpapan, { ...chat, enabled: false }, { ...sunter, title: "Alamat baru" }];
+  const saved = applyOwnerEdit(profile, { ...profile, links }).data.links;
+  assert.deepEqual(saved.filter(link => link.enabled), [links[0], links[2]]);
+  assert.deepEqual(saved[1], links[1]);
 });
