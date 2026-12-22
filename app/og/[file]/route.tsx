@@ -3,13 +3,14 @@ import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import sharp from "sharp";
 import { cardSize, shareImages } from "@/lib/social-metadata";
-import { landingCard, challengeCard, priceCard, sarvenaCard, menuCard } from "../cards";
+import { landingCard, challengeCard, priceCard, sarvenaCard, haoCard, menuCard } from "../cards";
 
 const templates = {
   [shareImages.landing]: landingCard,
   [shareImages.challenge]: challengeCard,
   [shareImages.cekHarga]: priceCard,
   [shareImages.sarvena]: sarvenaCard,
+  [shareImages.haoshaokao]: haoCard,
   [shareImages.menu]: menuCard,
 };
 

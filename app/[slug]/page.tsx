@@ -4,6 +4,7 @@ import { bossLekkerProfile } from "@/lib/bosslekker-profile";
 import { sarvenaProfile } from "@/lib/sarvena-profile";
 import { gutenMorgenProfile } from "@/lib/gutenmorgen-profile";
 import { kampuangBio, kampuangProfile, kampuangIcon } from "@/lib/kampuang-profile";
+import { haoLogo, haoProfile } from "@/lib/haoshaokao-profile";
 import { shareImages, socialMetadata } from "@/lib/social-metadata";
 import type { Metadata } from "next";
 import PublicProfileClient, {
@@ -28,7 +29,7 @@ export async function generateMetadata({
     keywords: page.keywords,
     ...socialMetadata(`/${page.slug}`, page),
     icons: page.icon ? { icon: [page.icon], shortcut: page.icon.url,
-      ...(page.slug === "nasikapaukampuang" ? { apple: kampuangIcon } : {}) } : undefined,
+      ...(page.slug === "nasikapaukampuang" || page.slug === "haoshaokao" ? { apple: page.icon } : {}) } : undefined,
     robots: {
       index: true,
       follow: true,
@@ -361,6 +362,17 @@ const profilePages = [
     image: "/nasikapaukampuang/best-nasi-kapau.png",
     imageAlt: `Nasi Kapau Kampuang · ${kampuangBio} · Menu dan lokasi 8 cabang`,
     icon: kampuangIcon,
+  },
+  {
+    slug: "haoshaokao",
+    profile: haoProfile,
+    siteName: "HAO Shaokao",
+    title: "HAO Shaokao Meruya by Chef Audrey | Menu, Pesan & Lokasi",
+    description: "Coba sate panggang ala Tiongkok dari Chef Audrey, runner-up MasterChef Indonesia S7. Lihat menu, pesan antar, atau mampir ke HAO Shaokao Meruya, Jakarta Barat.",
+    keywords: ["HAO Shaokao", "Chef Audrey", "MasterChef Indonesia S7", "Meruya Utara", "sate panggang", "Jakarta Barat"],
+    image: shareImages.haoshaokao,
+    imageAlt: "HAO Shaokao Meruya by Chef Audrey, MasterChef Indonesia S7. Sate sapi tenderloin, buka 12.00–00.00 WIB.",
+    icon: { url: haoLogo, type: "image/jpeg" },
   },
 ];
 

@@ -21,6 +21,7 @@ export const OWNER_THEMES = [
   { id: "sarvena", name: "Sarvena" },
   { id: "gutenmorgen", name: "Guten Mørgen" },
   { id: "kampuang", name: "Kampuang" },
+  { id: "haoshaokao", name: "HAO Shaokao" },
   { id: "classic", name: "Classic" },
   { id: "midnight", name: "Midnight" },
   { id: "sunset", name: "Sunset" },

@@ -6,4 +6,5 @@ export const trackedProfiles = [
   { slug: "sarvenacafe", label: "Sarvena Cafe", shortLabel: "Sarvena" },
   { slug: "gutenmorgen", label: "Guten Mørgen", shortLabel: "Guten Mørgen" },
   { slug: "nasikapaukampuang", label: "Nasi Kapau Kampuang", shortLabel: "Kampuang" },
+  { slug: "haoshaokao", label: "HAO Shaokao Meruya", shortLabel: "HAO" },
 ] as const;

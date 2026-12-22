@@ -7,6 +7,7 @@ export const shareImages = {
   cekHarga: "/og/cekhargadisini.jpg",
   challenge: "/og/challenge.jpg",
   sarvena: "/og/sarvenacafe.jpg",
+  haoshaokao: "/og/haoshaokao-meruya.jpg",
   menu: "/og/sarvenacafe-menu.jpg",
 } as const;
 

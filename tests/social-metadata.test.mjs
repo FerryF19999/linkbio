@@ -4,7 +4,8 @@ import { shareImages, socialMetadata } from "../lib/social-metadata.ts";
 
 test("new share cards have distinct image URLs, including both Sarvena pages", () => {
   const images = Object.values(shareImages);
-  assert.equal(new Set(images).size, 5);
+  assert.equal(new Set(images).size, images.length);
+  assert.equal(shareImages.haoshaokao, "/og/haoshaokao-meruya.jpg");
   assert.notEqual(shareImages.sarvena, shareImages.menu);
   for (const image of images) assert.match(image, /^\/og\/[a-z-]+\.jpg$/);
 });

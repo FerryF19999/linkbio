@@ -4,6 +4,7 @@ import { bossLekkerProfile } from "./bosslekker-profile";
 import { sarvenaProfile } from "./sarvena-profile";
 import { gutenMorgenProfile } from "./gutenmorgen-profile";
 import { kampuangProfile } from "./kampuang-profile";
+import { haoProfile } from "./haoshaokao-profile";
 
 /** Profiles defined in code, used until they have their own database row. */
 export const seedProfiles: Record<string, PublicProfile> = {
@@ -12,4 +13,5 @@ export const seedProfiles: Record<string, PublicProfile> = {
   sarvenacafe: sarvenaProfile,
   gutenmorgen: gutenMorgenProfile,
   nasikapaukampuang: kampuangProfile,
+  haoshaokao: haoProfile,
 };

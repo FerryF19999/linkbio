@@ -83,6 +83,7 @@ export const themeStyles: Record<string, { bg: string; text: string; button: str
   sarvena: { bg: "#f0f4f2", text: "#073e2a", button: "#ffffff", buttonText: "#044629" },
   gutenmorgen: { bg: "#f4eee5", text: "#211d19", button: "#fffcf8", buttonText: "#211d19" },
   kampuang: { bg: "#fff9f1", text: "#361c19", button: "#fffefd", buttonText: "#461f1a" },
+  haoshaokao: { bg: "#fbf7ed", text: "#351c18", button: "#fffefa", buttonText: "#3b211c" },
   aurora: { bg: "linear-gradient(#17122380, #17122380), radial-gradient(circle at 75% 22%,#ffac38 0%,#ec5d49 30%,#46d1a0 67%,#134754 100%)", text: "#ffffff", button: "#ffffff", buttonText: "#171717" },
 };
 
@@ -219,8 +220,9 @@ export default function PublicProfileClient({
   const name = profile.name || slug;
   const isNemu = slug === "nemu-ai";
   const isKampuang = slug === "nasikapaukampuang";
-  const isCafe = slug === "sarvenacafe" || slug === "gutenmorgen" || isKampuang;
-  const rows = isCafe ? enabledLinks.filter((link) => !socials.includes(link)) : enabledLinks;
+  const isCafe = slug === "sarvenacafe" || slug === "gutenmorgen" || slug === "haoshaokao" || isKampuang;
+  const chef = isCafe ? enabledLinks.find((link) => link.icon === "chef") : undefined;
+  const rows = isCafe ? enabledLinks.filter((link) => link !== chef && !socials.includes(link)) : enabledLinks;
   const linkGroups = isNemu ? groupNemuLinks(enabledLinks)
     : slug === "gutenmorgen" ? groupGutenMorgenLinks(rows)
     : isKampuang ? kampuangSections(rows)
@@ -345,6 +347,11 @@ export default function PublicProfileClient({
               {!profile.profileImage && name.slice(0, 2).toUpperCase()}
             </div>
             <h1 id="profile-name" className={slug === "gutenmorgen" && name === "Guten Mørgen" && profile.profileImage ? "visually-hidden" : undefined}>{!isCafe && "@"}{name}</h1>
+            {chef && (
+              <a className={styles.chefCredit} href={chef.url} target="_blank" rel="noreferrer" onClick={() => trackClick(chef, "link")}>
+                <span>{chef.title}<FiArrowUpRight aria-hidden="true" /></span>
+              </a>
+            )}
             {profile.bio && <p className={styles.bio}>{isNemu ? profile.bio.split("🇮🇩").map((part, index) => <Fragment key={index}>{index > 0 && <span className={styles.indonesiaFlag} role="img" aria-label="Bendera Indonesia" />}{part}</Fragment>) : profile.bio}</p>}
             {!isNemu && socials.length > 0 && (
               <nav className={styles.socials} aria-label="Media sosial">

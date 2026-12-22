@@ -88,6 +88,26 @@ export async function challengeCard() {
 
 const serif = { fontFamily: "DM Serif Display", fontSize: 96, letterSpacing: -3, lineHeight: 1.08 };
 
+export async function haoCard() {
+  const [logo, grill] = await Promise.all([
+    asset("haoshaokao/logo.jpg", 146),
+    asset("haoshaokao/grill-sate-sapi-tenderloin.jpg", 540, 630),
+  ]);
+  return (
+    <div style={{ ...canvas, backgroundColor: "#fbf7ed", color: "#351c18" }}>
+      <div style={{ ...stack, width: 660, paddingLeft: 66 }}>
+        <img src={logo} alt="" width={124} height={124} style={{ borderRadius: 62 }} />
+        <div style={{ ...headline, fontSize: 76, color: "#ab191f", marginTop: 32 }}>HAO Shaokao</div>
+        <div style={{ fontSize: 38, marginTop: 8, fontWeight: 800 }}>by Chef Audrey</div>
+        <div style={{ fontSize: 28, marginTop: 3 }}>MasterChef Indonesia S7</div>
+        <div style={{ fontSize: 30, marginTop: 32, borderTop: "2px solid #d7c7b6", paddingTop: 22 }}>Meruya, Jakarta Barat</div>
+        <div style={{ fontSize: 28, marginTop: 4 }}>Setiap hari, 12.00–00.00 WIB</div>
+      </div>
+      <img src={grill} alt="" width={540} height={630} />
+    </div>
+  );
+}
+
 export async function sarvenaCard() {
   const logo = await asset("sarvenacafe/logo.jpg", 512);
   return (
