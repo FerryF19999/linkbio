@@ -85,7 +85,7 @@ export const themeStyles: Record<string, { bg: string; text: string; button: str
   gutenmorgen: { bg: "#f4eee5", text: "#211d19", button: "#fffcf8", buttonText: "#211d19" },
   kampuang: { bg: "#fff9f1", text: "#361c19", button: "#fffefd", buttonText: "#461f1a" },
   haoshaokao: { bg: "#fbf7ed", text: "#351c18", button: "#fffefa", buttonText: "#3b211c" },
-  bakwan: { bg: "#fff7f2", text: "#531c19", button: "#ffffff", buttonText: "#721915" },
+  bakwan: { bg: "linear-gradient(175deg, #c41900, #ae0e08 39%, #760016 90%)", text: "#fff", button: "transparent", buttonText: "#fff", outline: true },
   aurora: { bg: "linear-gradient(#17122380, #17122380), radial-gradient(circle at 75% 22%,#ffac38 0%,#ec5d49 30%,#46d1a0 67%,#134754 100%)", text: "#ffffff", button: "#ffffff", buttonText: "#171717" },
 };
 

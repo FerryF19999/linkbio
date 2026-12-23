@@ -19,6 +19,10 @@
 .close svg { width: 17px; height: 17px; }
 .promo p { display: flex; align-items: center; justify-content: center; gap: 5px; margin: 0; font-size: 11px; line-height: 1.5; text-align: center; color: #655675; }
 .foodLogo { flex-shrink: 0; height: auto; }
+:global([data-theme="bakwan"]) .promo { background: linear-gradient(transparent, #39000bd9 65%, #220006); }
+:global([data-theme="bakwan"]) .pill { outline: 1px solid rgb(255 255 255 / 55%); }
+:global([data-theme="bakwan"]) .promo p { color: #fff; }
+:global([data-theme="bakwan"]) .foodLogo { filter: brightness(0) invert(1); }
 .promo :is(a,button):focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
 .promo[data-preview] { position: sticky; margin-top: -130px; }
 /* Repeating floating capsule, with a smaller settling lift between cycles. */

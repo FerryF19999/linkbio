@@ -333,7 +333,13 @@
 }
 .bakwanLocation > :last-child { margin-left: 6px; white-space: nowrap; font-weight: 550; }
 .bakwanBio > :not(.bakwanLocation) + .bakwanLocation { margin-top: 8px; }
-.shell[data-theme="bakwan"] .row[data-icon="delivery"] { background: #ad1513; color: #fff; }
+.shell[data-theme="bakwan"] { --line: rgb(255 255 255 / 45%); }
+.shell[data-theme="bakwan"] :is(.brand, .footer) img { filter: brightness(0) invert(1); }
+.shell[data-theme="bakwan"] .row[data-icon="delivery"] { background: #fff; color: #a11109; }
+.shell[data-theme="bakwan"] .media[data-image] { background-color: #fff; }
+@media (hover: hover) {
+  .shell[data-theme="bakwan"] .row:not([data-icon="delivery"]):not([data-featured]):hover { background: rgb(255 255 255 / 10%); }
+}
 @media (max-width: 370px) {
   .shell[data-profile="bakwansurabaya"] .bio { font-size: 13px; }
   .bakwanLocation { column-gap: 2px; }

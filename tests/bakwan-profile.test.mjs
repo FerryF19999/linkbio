@@ -16,6 +16,15 @@ test("Bakwan keeps the standard NEMU masthead and visible share button used by S
   assert.doesNotMatch(header, /bakwan|visually-hidden/i);
 });
 
+test("Bakwan uses the red gradient across the profile, not just on the delivery button", () => {
+  assert.equal(profile.theme, "bakwan");
+  const client = readFileSync(new URL("../app/[slug]/PublicProfileClient.tsx", import.meta.url), "utf8");
+  const palette = client.match(/bakwan:\s*\{([^}]+)\}/)?.[1] ?? "";
+  assert.match(palette, /bg: "linear-gradient\([^"]*#c41900[^"]*#760016/);
+  assert.match(palette, /text: "#fff"/);
+  assert.match(palette, /outline: true/);
+});
+
 test("Bakwan Surabaya combines the two Instagram profiles with one shared WhatsApp", () => {
   assert.equal(profile.name, "Bakwan Surabaya");
   assert.deepEqual(profile.links.filter(l => l.icon === "instagram").map(l => l.url), [
