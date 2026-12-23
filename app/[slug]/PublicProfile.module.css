@@ -322,17 +322,15 @@
 }
 .shell[data-profile="bakwansurabaya"] .socials svg { width: 17px; height: 17px; }
 .shell[data-profile="bakwansurabaya"] .media[data-image] { background-size: contain; }
-.bakwanBio { display: grid; max-width: 100%; font-variant-numeric: tabular-nums; }
+.bakwanBio { display: grid; max-width: 100%; }
 .bakwanLocation {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: baseline;
   column-gap: 6px;
   text-align: left;
-  line-height: 1.6;
 }
-.bakwanLocation > :last-child { margin-left: 6px; white-space: nowrap; font-weight: 550; }
-.bakwanBio > :not(.bakwanLocation) + .bakwanLocation { margin-top: 8px; }
+.bakwanLocation > :last-child { margin-left: 6px; white-space: nowrap; }
 .shell[data-theme="bakwan"] { --line: rgb(255 255 255 / 45%); }
 .shell[data-theme="bakwan"] :is(.brand, .footer) img { filter: brightness(0) invert(1); }
 .shell[data-theme="bakwan"] .row[data-icon="delivery"] { background: #fff; color: #a11109; }
@@ -341,7 +339,6 @@
   .shell[data-theme="bakwan"] .row:not([data-icon="delivery"]):not([data-featured]):hover { background: rgb(255 255 255 / 10%); }
 }
 @media (max-width: 370px) {
-  .shell[data-profile="bakwansurabaya"] .bio { font-size: 13px; }
   .bakwanLocation { column-gap: 2px; }
 }
 
@@ -376,10 +373,6 @@
   .shell[data-profile="bakwansurabaya"] .masthead { padding-block: max(3px, env(safe-area-inset-top)) 3px; }
   .shell[data-profile="bakwansurabaya"] .layout { padding-top: 8px; gap: 8px; }
   .shell[data-profile="bakwansurabaya"] .avatar { width: 52px; }
-  .shell[data-profile="bakwansurabaya"] .identity h1 { margin-top: 6px; font-size: 23px; }
-  .shell[data-profile="bakwansurabaya"] .bio { margin-top: 4px; line-height: 1.4; }
-  .bakwanLocation { line-height: 1.4; }
-  .bakwanBio > :not(.bakwanLocation) + .bakwanLocation { margin-top: 4px; }
   .shell[data-profile="bakwansurabaya"] .socials { margin-top: 4px; }
   .shell[data-profile="bakwansurabaya"] .groupLinks { gap: 6px; }
   .shell[data-profile="bakwansurabaya"] .row { min-height: 44px; padding-block: 4px; }
