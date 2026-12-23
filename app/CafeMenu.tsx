@@ -25,11 +25,13 @@ export default async function CafeMenu({ name, profile, store, delivery, order }
       </header>
       {sections.length ? (
         <>
-          <nav className={styles.nav} aria-label="Kategori menu">
-            {sections.map(({ name }, index) => <a key={name} href={`#kategori-${index}`}>{name}</a>)}
-          </nav>
+          {sections.length > 1 && (
+            <nav className={styles.nav} aria-label="Kategori menu">
+              {sections.map(({ name }, index) => <a key={index} href={`#kategori-${index}`}>{name}</a>)}
+            </nav>
+          )}
           {sections.map(({ name, items }, index) => (
-            <section key={name} id={`kategori-${index}`}>
+            <section key={index} id={`kategori-${index}`}>
               <h2>{name}</h2>
               <ul>
                 {items.map((item) => (

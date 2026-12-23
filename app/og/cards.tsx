@@ -88,6 +88,25 @@ export async function challengeCard() {
 
 const serif = { fontFamily: "DM Serif Display", fontSize: 96, letterSpacing: -3, lineHeight: 1.08 };
 
+export async function bakwanCard() {
+  const [logo, bowl] = await Promise.all([
+    asset("bakwansurabaya/logo.jpg", 240),
+    asset("bakwansurabaya/bakwan.jpg", 540, 630),
+  ]);
+  return (
+    <div style={{ ...canvas, background: "linear-gradient(170deg, #c41900, #760016)", color: "#fff" }}>
+      <div style={{ ...stack, width: 660, paddingLeft: 68 }}>
+        <img src={logo} alt="" width={142} height={142} style={{ borderRadius: 71 }} />
+        <div style={{ ...headline, fontSize: 90, marginTop: 28 }}>Bakwan</div>
+        <div style={{ ...headline, fontSize: 90 }}>Surabaya</div>
+        <div style={{ fontWeight: 800, fontSize: 34, color: "#fff16a", marginTop: 26 }}>Denpasar, Bali</div>
+        <div style={{ fontSize: 26, marginTop: 6 }}>Gatsu Barat · Teuku Umar · Hayam Muruk</div>
+      </div>
+      <img src={bowl} alt="" width={540} height={630} />
+    </div>
+  );
+}
+
 export async function haoCard() {
   const [logo, grill] = await Promise.all([
     asset("haoshaokao/logo.jpg", 146),

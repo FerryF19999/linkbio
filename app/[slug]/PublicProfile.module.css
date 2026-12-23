@@ -312,6 +312,33 @@
 .shell[data-theme="kampuang"] .row[data-icon="delivery"] { background: #ac0707; color: white; }
 .shell[data-profile="nasikapaukampuang"] .bio { text-wrap: balance; }
 
+.shell[data-profile="bakwansurabaya"] .socials a {
+  width: auto;
+  gap: 7px;
+  padding-inline: 13px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.shell[data-profile="bakwansurabaya"] .socials svg { width: 17px; height: 17px; }
+.shell[data-profile="bakwansurabaya"] .media[data-image] { background-size: contain; }
+.bakwanBio { display: grid; max-width: 100%; font-variant-numeric: tabular-nums; }
+.bakwanLocation {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: 6px;
+  text-align: left;
+  line-height: 1.6;
+}
+.bakwanLocation > :last-child { margin-left: 6px; white-space: nowrap; font-weight: 550; }
+.bakwanBio > :not(.bakwanLocation) + .bakwanLocation { margin-top: 8px; }
+.shell[data-theme="bakwan"] .row[data-icon="delivery"] { background: #ad1513; color: #fff; }
+@media (max-width: 370px) {
+  .shell[data-profile="bakwansurabaya"] .bio { font-size: 13px; }
+  .bakwanLocation { column-gap: 2px; }
+}
+
 .shell[data-theme="haoshaokao"] .row[data-icon="delivery"] { background: #b42025; color: #fff; }
 .shell[data-theme="haoshaokao"] .identity h1,
 .shell[data-theme="haoshaokao"] .socials,
@@ -339,6 +366,19 @@
 .shell[data-theme="haoshaokao"] .chefCredit { color: #ab191f; }
 
 /* Keep ordering actions clear of the floating promo on short phones. */
+@media (max-height: 700px) {
+  .shell[data-profile="bakwansurabaya"] .masthead { padding-block: max(3px, env(safe-area-inset-top)) 3px; }
+  .shell[data-profile="bakwansurabaya"] .layout { padding-top: 8px; gap: 8px; }
+  .shell[data-profile="bakwansurabaya"] .avatar { width: 52px; }
+  .shell[data-profile="bakwansurabaya"] .identity h1 { margin-top: 6px; font-size: 23px; }
+  .shell[data-profile="bakwansurabaya"] .bio { margin-top: 4px; line-height: 1.4; }
+  .bakwanLocation { line-height: 1.4; }
+  .bakwanBio > :not(.bakwanLocation) + .bakwanLocation { margin-top: 4px; }
+  .shell[data-profile="bakwansurabaya"] .socials { margin-top: 4px; }
+  .shell[data-profile="bakwansurabaya"] .groupLinks { gap: 6px; }
+  .shell[data-profile="bakwansurabaya"] .row { min-height: 44px; padding-block: 4px; }
+}
+
 @media (max-height: 620px) {
   .shell[data-profile="haoshaokao"] .socials { margin-top: 4px; }
   .shell[data-profile="haoshaokao"] .groupLinks { gap: 6px; }

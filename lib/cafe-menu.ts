@@ -11,7 +11,7 @@ type Product = {
 };
 
 type StoreResponse = {
-  data?: { websiteAktif?: boolean; menuGroups?: { name: string; products: Product[] }[] };
+  data?: { websiteAktif?: boolean; menuGroups?: { name: string | null; products: Product[] }[] };
 };
 
 // Display only the public catalog fields, never the full storefront response.
@@ -19,7 +19,8 @@ export function cafeSections(response: StoreResponse) {
   const store = response?.data;
   if (!store?.websiteAktif || !Array.isArray(store.menuGroups)) return [];
   return store.menuGroups.flatMap((group) => {
-    if (!group?.name || !Array.isArray(group.products)) return [];
+    if (!Array.isArray(group?.products)) return [];
+    const name = group.name?.trim() || (store.menuGroups?.length === 1 ? "Semua menu" : "Lainnya");
     const items = group.products.flatMap((item) => {
       if (!item?.id || !item.name) return [];
       const value = item.promoActive && item.promoPrice != null ? item.promoPrice : item.price;
@@ -36,11 +37,11 @@ export function cafeSections(response: StoreResponse) {
         soldOut: item.habisHariIni || item.statusBeli?.availability === "https://schema.org/OutOfStock",
       }];
     });
-    return items.length ? [{ name: group.name, items }] : [];
+    return items.length ? [{ name, items }] : [];
   });
 }
 
-export type CafeStore = "sarvena-cafe" | "guten-morgen-tomang" | "nasi-kapau-kampuang";
+export type CafeStore = "sarvena-cafe" | "guten-morgen-tomang" | "nasi-kapau-kampuang" | "bakwan-surabaya";
 
 export async function getCafeMenu(store: CafeStore) {
   try {

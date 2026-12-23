@@ -23,6 +23,13 @@
   --subtle: #725249;
   color: #361c19;
 }
+.menu[data-store="bakwan-surabaya"] {
+  --accent: #ad1513;
+  --surface: #fbf5ed;
+  --rule: #eaded1;
+  --subtle: #71554b;
+  color: #371e19;
+}
 .menu a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .menu svg { flex: none; width: 18px; height: 18px; }
 .header, .header a, .order, .nav, .nav a, .item { display: flex; align-items: center; }

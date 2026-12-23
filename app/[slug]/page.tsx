@@ -5,6 +5,7 @@ import { sarvenaProfile } from "@/lib/sarvena-profile";
 import { gutenMorgenProfile } from "@/lib/gutenmorgen-profile";
 import { kampuangBio, kampuangProfile, kampuangIcon } from "@/lib/kampuang-profile";
 import { haoLogo, haoProfile } from "@/lib/haoshaokao-profile";
+import { bakwanLogo, bakwanProfile } from "@/lib/bakwan-profile";
 import { shareImages, socialMetadata } from "@/lib/social-metadata";
 import type { Metadata } from "next";
 import PublicProfileClient, {
@@ -29,7 +30,7 @@ export async function generateMetadata({
     keywords: page.keywords,
     ...socialMetadata(`/${page.slug}`, page),
     icons: page.icon ? { icon: [page.icon], shortcut: page.icon.url,
-      ...(page.slug === "nasikapaukampuang" || page.slug === "haoshaokao" ? { apple: page.icon } : {}) } : undefined,
+      ...(page.slug === "nasikapaukampuang" || page.slug === "haoshaokao" || page.slug === "bakwansurabaya" ? { apple: page.icon } : {}) } : undefined,
     robots: {
       index: true,
       follow: true,
@@ -373,6 +374,17 @@ const profilePages = [
     image: shareImages.haoshaokao,
     imageAlt: "HAO Shaokao Meruya by Chef Audrey, MasterChef Indonesia S7. Sate sapi tenderloin, buka 12.00–00.00 WIB.",
     icon: { url: haoLogo, type: "image/jpeg" },
+  },
+  {
+    slug: "bakwansurabaya",
+    profile: bakwanProfile,
+    siteName: "Bakwan Surabaya",
+    title: "Bakwan Surabaya Denpasar | Pesan Antar & Lokasi Cabang",
+    description: "Lihat menu dan pesan Bakwan Surabaya lewat NEMU Food. Cek lokasi dan jam buka Gatsu Barat, Teuku Umar, dan Hayam Muruk di Denpasar.",
+    keywords: ["Bakwan Surabaya", "Denpasar", "Gatsu Barat", "Teuku Umar", "Hayam Muruk", "Bali"],
+    image: shareImages.bakwan,
+    imageAlt: "Bakwan Surabaya di Denpasar, Bali. Gatsu Barat, Teuku Umar, dan Hayam Muruk.",
+    icon: { url: bakwanLogo, type: "image/jpeg" },
   },
 ];
 

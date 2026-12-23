@@ -8,6 +8,7 @@ import type { IconType } from "react-icons";
 import { FaLinkedin } from "react-icons/fa6";
 import { MdDeliveryDining } from "react-icons/md";
 import { FiActivity, FiArrowUpRight, FiBookOpen, FiCamera, FiCheck, FiExternalLink, FiGlobe, FiMail, FiMapPin, FiShare2, FiShoppingBag } from "react-icons/fi";
+import { bakwanMenu } from "@/lib/bakwan-profile";
 import { groupGutenMorgenLinks } from "@/lib/gutenmorgen-profile";
 import { kampuangMenu, kampuangSections } from "@/lib/kampuang-profile";
 import { FiMessageSquare, FiUsers } from "react-icons/fi";
@@ -84,6 +85,7 @@ export const themeStyles: Record<string, { bg: string; text: string; button: str
   gutenmorgen: { bg: "#f4eee5", text: "#211d19", button: "#fffcf8", buttonText: "#211d19" },
   kampuang: { bg: "#fff9f1", text: "#361c19", button: "#fffefd", buttonText: "#461f1a" },
   haoshaokao: { bg: "#fbf7ed", text: "#351c18", button: "#fffefa", buttonText: "#3b211c" },
+  bakwan: { bg: "#fff7f2", text: "#531c19", button: "#ffffff", buttonText: "#721915" },
   aurora: { bg: "linear-gradient(#17122380, #17122380), radial-gradient(circle at 75% 22%,#ffac38 0%,#ec5d49 30%,#46d1a0 67%,#134754 100%)", text: "#ffffff", button: "#ffffff", buttonText: "#171717" },
 };
 
@@ -125,6 +127,24 @@ const socialIcons = new Set(["instagram", "tiktok", "linkedin", "youtube", "face
 function BrandIcon({ name }: { name: string }) {
   const Icon = brandIcons[name] ?? FiExternalLink;
   return <Icon aria-hidden="true" />;
+}
+
+function BakwanBio({ bio }: { bio: string }) {
+  return (
+    <p className={`${styles.bio} ${styles.bakwanBio}`}>
+      {bio.split("\n").map((line, index) => {
+        const branch = line.match(/^📍\s*(.+?)\s*·\s*(\d{2}\.\d{2}–\d{2}\.\d{2})$/);
+        if (!branch) return <span key={index}>{line}</span>;
+        return (
+          <span className={styles.bakwanLocation} key={index}>
+            <span aria-hidden="true">📍</span>
+            <span>{branch[1]}</span>
+            <span>{branch[2]}</span>
+          </span>
+        );
+      })}
+    </p>
+  );
 }
 
 function getAnalyticsSessionId() {
@@ -220,7 +240,8 @@ export default function PublicProfileClient({
   const name = profile.name || slug;
   const isNemu = slug === "nemu-ai";
   const isKampuang = slug === "nasikapaukampuang";
-  const isCafe = slug === "sarvenacafe" || slug === "gutenmorgen" || slug === "haoshaokao" || isKampuang;
+  const isBakwan = slug === "bakwansurabaya";
+  const isCafe = slug === "sarvenacafe" || slug === "gutenmorgen" || slug === "haoshaokao" || isKampuang || isBakwan;
   const chef = isCafe ? enabledLinks.find((link) => link.icon === "chef") : undefined;
   const rows = isCafe ? enabledLinks.filter((link) => link !== chef && !socials.includes(link)) : enabledLinks;
   const linkGroups = isNemu ? groupNemuLinks(enabledLinks)
@@ -352,12 +373,15 @@ export default function PublicProfileClient({
                 <span>{chef.title}<FiArrowUpRight aria-hidden="true" /></span>
               </a>
             )}
-            {profile.bio && <p className={styles.bio}>{isNemu ? profile.bio.split("🇮🇩").map((part, index) => <Fragment key={index}>{index > 0 && <span className={styles.indonesiaFlag} role="img" aria-label="Bendera Indonesia" />}{part}</Fragment>) : profile.bio}</p>}
+            {profile.bio && (isBakwan ? <BakwanBio bio={profile.bio} /> : (
+              <p className={styles.bio}>{isNemu ? profile.bio.split("🇮🇩").map((part, index) => <Fragment key={index}>{index > 0 && <span className={styles.indonesiaFlag} role="img" aria-label="Bendera Indonesia" />}{part}</Fragment>) : profile.bio}</p>
+            ))}
             {!isNemu && socials.length > 0 && (
               <nav className={styles.socials} aria-label="Media sosial">
                 {socials.map((link) => (
                   <a key={link.id} href={link.url || "#"} target="_blank" rel="noreferrer" aria-label={link.title || link.icon} onClick={() => trackClick(link, "link")}>
                     <BrandIcon name={link.icon} />
+                    {isBakwan && <span>{link.title.replace(/^Instagram\s+/i, "")}</span>}
                   </a>
                 ))}
               </nav>
@@ -378,7 +402,8 @@ export default function PublicProfileClient({
                     className={styles.row}
                     data-featured={link.featured || undefined}
                     data-icon={link.icon}
-                    href={isKampuang && link.url === kampuangMenu ? "/nasikapaukampuang/menu" : link.url || "#"}
+                    href={(isKampuang && link.url === kampuangMenu) || (isBakwan && link.url === bakwanMenu)
+                      ? `/${slug}/menu` : link.url || "#"}
                     target="_blank"
                     rel="noreferrer"
                     onClick={() => trackClick(link, "link")}
