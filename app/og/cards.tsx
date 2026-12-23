@@ -100,7 +100,7 @@ export async function bakwanCard() {
         <div style={{ ...headline, fontSize: 90, marginTop: 28 }}>Bakwan</div>
         <div style={{ ...headline, fontSize: 90 }}>Surabaya</div>
         <div style={{ fontWeight: 800, fontSize: 34, color: "#fff16a", marginTop: 26 }}>Denpasar, Bali</div>
-        <div style={{ fontSize: 26, marginTop: 6 }}>Gatsu Barat · Teuku Umar · Hayam Muruk</div>
+        <div style={{ fontSize: 26, marginTop: 6 }}>Gatsu Barat · Teuku Umar</div>
       </div>
       <img src={bowl} alt="" width={540} height={630} />
     </div>

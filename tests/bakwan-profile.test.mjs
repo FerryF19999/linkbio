@@ -44,23 +44,25 @@ test("The first three buttons have separate click IDs and open delivery or the B
   assert.deepEqual(actions.map(a => a.id), [809, 810, 811]);
 });
 
-test("WhatsApp follows both GoFood buttons and precedes the Maps links", () => {
+test("WhatsApp follows GoFood Teuku Umar and precedes both Maps links", () => {
   const links = profile.links.filter(l => l.enabled);
   const chat = links.findIndex(l => l.icon === "chat");
-  assert.deepEqual(links.slice(chat - 2, chat + 2).map(l => l.id), [804, 805, 801, 806]);
+  assert.deepEqual(links.slice(chat - 1, chat + 3).map(l => l.id), [805, 801, 806, 812]);
 });
 
-test("All three Maps locations match the branches listed in the bio", () => {
+test("Only Gatsu Barat and Teuku Umar have locations in the bio and Maps", () => {
   const maps = profile.links.filter(l => l.icon === "map");
-  assert.deepEqual(maps.map(l => l.id), [806, 812, 813]);
+  assert.deepEqual(maps.map(l => l.id), [806, 812]);
   assert.equal(new URL(maps[1].url).searchParams.get("query_place_id"), "ChIJ3-V2cM1A0i0RGd-ME8JosXo");
-  assert.match(maps[2].url, /Bakwan\+Surabaya\+RTB.*0xeaaf4aadc45aa461/);
-  assert.equal(profile.bio.split("\n").filter(line => line.startsWith("📍 ")).length, 3);
+  assert.equal(profile.bio.split("\n").filter(line => line.startsWith("📍 ")).length, 2);
   assert.match(profile.bio, /Senin–Sabtu.*Minggu tutup/);
   assert.match(profile.bio, /Gatsu Barat.*11\.00–21\.00/);
   assert.match(profile.bio, /Teuku Umar.*54X.*09\.00–21\.00/);
-  assert.equal(maps[2].title, "Google Maps Hayam Muruk");
-  assert.match(profile.bio, /Hayam Muruk.*171.*RTB.*10\.00–21\.00/);
+});
+
+test("The closed outlet and its former delivery and Maps links stay off the profile", () => {
+  assert.doesNotMatch(JSON.stringify(profile), /Hayam[+ ](?:Muruk|Wuruk)|\bRTB\b|yMa2rh9|0xeaaf4aadc45aa461/i);
+  assert.ok(profile.links.every(l => l.id !== 804 && l.id !== 813));
 });
 
 test("An unnamed NEMU menu group still displays its valid products", () => {
@@ -72,7 +74,6 @@ test("An unnamed NEMU menu group still displays its valid products", () => {
 
 test("Order links use the outlet at the destination, not stale Linktree labels", () => {
   const byName = Object.fromEntries(profile.links.map(l => [l.title, l.url]));
-  assert.equal(byName["GoFood Hayam Muruk"], "https://gofood.link/a/yMa2rh9");
   assert.equal(byName["GoFood Teuku Umar"], "https://gofood.link/u/k51Dj");
   assert.equal(byName["GrabFood Gatsu"], "https://r.grab.com/g/2-1-6-C3LWVK31DAEKJE");
   assert.equal(byName["GrabFood Teuku Umar"], "https://r.grab.com/g/2-1-6-CYN2CBMFGXWAJ2");
@@ -82,7 +83,7 @@ test("Order links use the outlet at the destination, not stale Linktree labels",
 test("Stable click IDs, images and owner editing survive the combined profile", () => {
   assert.equal(trackedProfiles.filter(p => p.slug === "bakwansurabaya").length, 1);
   assert.equal(new Set(profile.links.map(l => l.id)).size, profile.links.length);
-  assert.equal(shareImages.bakwan, "/og/bakwan-surabaya.jpg");
+  assert.equal(shareImages.bakwan, "/og/bakwan-surabaya-denpasar.jpg");
   for (const path of [profile.profileImage, ...profile.links.map(l => l.image).filter(Boolean)]) {
     assert.ok(existsSync(new URL("../public" + path, import.meta.url)));
   }

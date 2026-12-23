@@ -380,10 +380,10 @@ const profilePages = [
     profile: bakwanProfile,
     siteName: "Bakwan Surabaya",
     title: "Bakwan Surabaya Denpasar | Pesan Antar & Lokasi Cabang",
-    description: "Lihat menu dan pesan Bakwan Surabaya lewat NEMU Food. Cek lokasi dan jam buka Gatsu Barat, Teuku Umar, dan Hayam Muruk di Denpasar.",
-    keywords: ["Bakwan Surabaya", "Denpasar", "Gatsu Barat", "Teuku Umar", "Hayam Muruk", "Bali"],
+    description: "Lihat menu dan pesan Bakwan Surabaya lewat NEMU Food. Cek lokasi dan jam buka cabang Gatsu Barat dan Teuku Umar di Denpasar.",
+    keywords: ["Bakwan Surabaya", "Denpasar", "Gatsu Barat", "Teuku Umar", "Bali"],
     image: shareImages.bakwan,
-    imageAlt: "Bakwan Surabaya di Denpasar, Bali. Gatsu Barat, Teuku Umar, dan Hayam Muruk.",
+    imageAlt: "Bakwan Surabaya di Denpasar, Bali. Cabang Gatsu Barat dan Teuku Umar.",
     icon: { url: bakwanLogo, type: "image/jpeg" },
   },
 ];

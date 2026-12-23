@@ -12,6 +12,7 @@ const templates = {
   [shareImages.sarvena]: sarvenaCard,
   [shareImages.haoshaokao]: haoCard,
   [shareImages.bakwan]: bakwanCard,
+  "/og/bakwan-surabaya.jpg": bakwanCard, // Keep previously shared previews working.
   [shareImages.menu]: menuCard,
 };
 
